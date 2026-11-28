@@ -15,6 +15,16 @@ export type Choice = {
     parts: any[];
 };
 
+export interface IPromptListener {
+    onPrompt(choices: Choice[]): void;
+    once: boolean;
+};
+
+export interface IErrorListener {
+    onError(error: string): void;
+    once: boolean;
+}
+
 export class Gameplay implements IEventConsumer {
     private static _instance?: Gameplay;
 
@@ -60,6 +70,8 @@ export class Gameplay implements IEventConsumer {
     private stage: Stage;
     private dirty: boolean = false;
     private _choices: Choice[] | null = null;
+    private promptListeners: IPromptListener[] = [];
+    private errorListeners: IErrorListener[] = [];
 
     public get busy(): boolean {
         return this._busy;
@@ -74,6 +86,14 @@ export class Gameplay implements IEventConsumer {
         this.socket = socket;
         this.stage = new Stage();
         this.events = new EventQueue(this, this.socket);
+    }
+
+    public addPromptListener(listener: IPromptListener) {
+        this.promptListeners.push(listener);
+    }
+
+    public addErrorListener(listener: IErrorListener) {
+        this.errorListeners.push(listener);
     }
 
     private start() {
@@ -120,7 +140,7 @@ export class Gameplay implements IEventConsumer {
             case "ASK": this.processPrompt(event.payload); break;
             case "WAIT": this.wait(); break;
             case "SYNC": this.sync(JSON.parse(event.payload) as State); break;
-            case "ERR": this.processInfo(event.payload); break;
+            case "ERR": this.processError(event.payload); break;
             case "NEW": this.newGame(); break;
             case "END": this.gameOver(); break;
             default:
@@ -184,10 +204,22 @@ export class Gameplay implements IEventConsumer {
         this.nextLine();
     }
 
+    private processError(tokens: { name: string, type?: string }[]) {
+        this.processInfo(tokens);
+        for (const listener of this.errorListeners) {
+            listener.onError(tokens.map(t => t.name).join(" "));
+        }
+        this.errorListeners = this.errorListeners.filter(l => !l.once);
+    }
+
     private processPrompt(prompt: { text: any[], choices: Choice[] }) {
         this._choices = prompt.choices;
         $("#prompt").html(this.detokenize(prompt.text));
         $("#choices").html(prompt.choices.map(c => `[${c.option}] ` + this.detokenize(c.parts)).join("<br />"));
+        for (const listener of this.promptListeners) {
+            listener.onPrompt(this._choices);
+        }
+        this.promptListeners = this.promptListeners.filter(l => !l.once);
     }
 
     private wait() {

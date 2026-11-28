@@ -9,7 +9,7 @@ import { EventHandler_Attack } from "./events/EventHandler_Attack";
 import { EventHandler_CoinFlip } from "./events/EventHandler_CoinFlip";
 import { EventHandler_Banner } from "./events/EventHandler_Banner";
 import { StageObject } from "./object";
-import { Gameplay } from "../gameplay";
+import { Gameplay, type Choice } from "../gameplay";
 
 export const STAGE_SIZE = new Vector(600, 600);
 export const CARD_SIZE = new Vector(72, 99);
@@ -111,7 +111,6 @@ export class Stage {
             object.remove();
         }
         this.cards = [];
-        this.hand.html("");
         
         if (this.state) {
             this.drawPlayer(Perspective.Favoring, this.state.self);
@@ -188,24 +187,59 @@ export class Stage {
 
         if (Array.isArray(player.hand)) {
             const hand = player.hand as CardState[];
+            
+            for (const removed of this.hand.children().filter(function() {
+                return !hand.some(c => c.id === $(this).prop("card_id"));
+            }).find("*")) {
+                $(removed).remove();
+            }
+
             const rect = this.hand[0].getBoundingClientRect();
             const cardWidth = rect.height * 0.8 / 1.5 / rect.width;
             const handSeparation = player.hand.length > 1 ? Math.min((96 - cardWidth * 100) / (player.hand.length - 1), 13) : 0;
             for (let i = 0; i < player.hand.length; i++) {
-                const shell = $("<div>");
-                shell.css({ left: `${2 + i * handSeparation}%` })
-                shell.on("mouseover", () => Gameplay.instance.showcase(hand[i].graphicPath));
-                shell.on("click", () => {
-                    const playCardChoice = Gameplay.instance.choices?.find(c => c.type === "play_card");
-                    if (playCardChoice) {
-                        Gameplay.instance.send(`select ${playCardChoice.option}`);
-                        Gameplay.instance.send(`select ${i + 1}`);
-                    }
+                const card = hand[i];
+                let shell;
+                const existing = this.hand.children().filter(function() {
+                    return $(this).prop("card_id") === card.id;
                 });
-                const card = $("<div>", { class: "card" });
-                card.css({ "background-image": `url("/card-images/${hand[i].graphicPath}")` });
-                shell.append(card);
-                this.hand.append(shell);
+                if (existing.length) {
+                    shell = existing;
+                } else {
+                    shell = $("<div>");
+                    shell.prop("card_id", card.id);
+                    shell.on("mouseover", () => Gameplay.instance.showcase(card.graphicPath));
+                    const cardButton = $("<div>", { class: "card" });
+                    cardButton.css({ "background-image": `url("/card-images/${card.graphicPath}")` });
+                    cardButton.on("click", () => {
+                        const select = (choices: Choice[]) => {
+                            const selectCardChoice = choices.find(c => c.target === card.id);
+                            if (selectCardChoice) {
+                                Gameplay.instance.send(`select ${selectCardChoice.option}`);
+                            }
+                        };
+
+                        const playCardChoice = Gameplay.instance.choices?.find(c => c.type === "play_card");
+                        if (playCardChoice) {
+                            Gameplay.instance.send(`select ${playCardChoice.option}`);
+                            Gameplay.instance.addPromptListener({
+                                once: true,
+                                onPrompt: (choices: Choice[]) => {
+                                    select(choices);
+                                    Gameplay.instance.addErrorListener({
+                                        once: true,
+                                        onError: (_: string) => Gameplay.instance.send(`select \``)
+                                    });
+                                }
+                            });
+                        } else if (Gameplay.instance.choices) {
+                            select(Gameplay.instance.choices);
+                        }
+                    });
+                    shell.append(cardButton);
+                    this.hand.append(shell);
+                }
+                shell.css("left", `${2 + i * handSeparation}%`);
             }
         }
     }
