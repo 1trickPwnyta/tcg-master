@@ -60,7 +60,7 @@ export class Stage {
         return id === this.state?.self.id;
     }
 
-    public getPlayer(id: number): any {
+    public getPlayer(id: number): Player | null {
         if (id === this.state?.self.id) {
             return this.state.self;
         } else if (id === this.state?.opponent.id) {

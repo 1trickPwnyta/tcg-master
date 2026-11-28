@@ -84,13 +84,15 @@ export class EventHandler_CardMove extends EventHandler {
                     if (attachedFromCard) {
                         attachedFromCard.state.attachments.cards.splice(attachedFromCard.state.attachments.cards.findIndex(c => c.id === args.mover.id), 1);
                     } else if (args.from === "active") {
-                        player.active = null;
+                        player.active = undefined;
                     } else if (args.from === "bench") {
                         player.bench.splice(player.bench.findIndex((c: CardState) => c.id === args.mover.id), 1);
                     } else if (args.from === "discard") {
                         player.discard.pop();
                     } else if (args.from === "hand" && Array.isArray(player.hand)) {
                         player.hand.splice(player.hand.findIndex((c: CardState) => c.id === args.mover.id), 1);
+                    } else if (args.from === "prizes") {
+                        player.prizes--;
                     }
 
                     if (attachedToCard) {
@@ -103,6 +105,8 @@ export class EventHandler_CardMove extends EventHandler {
                         player.discard.push(args.mover);
                     } else if (args.to === "hand" && Array.isArray(player.hand)) {
                         player.hand.push(args.mover);
+                    } else if (args.to === "prizes") {
+                        player.prizes++;
                     }
 
                     stage.draw();

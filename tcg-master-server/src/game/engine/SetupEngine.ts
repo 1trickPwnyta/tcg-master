@@ -113,7 +113,7 @@ export class SetupEngine extends SubEngine {
             } else {
                 for (const player of this.state.players) {
                     for (let i = 0; i < this.state.rules.prizes; i++) {
-                        player.prizes.cards.push(player.deck.cards.pop()!);
+                        player.prizes.add(player.deck.cards[0]);
                     }
                 }
                 this.state.started = true;
