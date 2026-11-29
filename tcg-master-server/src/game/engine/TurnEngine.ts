@@ -18,7 +18,7 @@ export class TurnEngine extends SubEngine {
 
         const choices = [
             Choice.fromText(MenuOption.PlayCard, undefined, TargetType.PlayCard).withResolution(InterruptResolution.PlayCard),
-            Choice.fromText(MenuOption.Attack).withResolution(InterruptResolution.Attack),
+            Choice.fromText(MenuOption.Attack, undefined, TargetType.Attack).withResolution(InterruptResolution.Attack),
             Choice.fromText(MenuOption.Retreat).withResolution(InterruptResolution.Retreat).withAiScoreOffset(-50)
         ];
 

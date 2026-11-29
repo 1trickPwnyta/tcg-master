@@ -36,6 +36,13 @@ export class Card extends StageObject {
             if (choice) {
                 Gameplay.instance.send(`select ${choice.option}`);
             }
+
+            if (this.stage.state?.self.active?.id === this.id) {
+                const attackChoice = Gameplay.instance.choices?.find(c => c.type === "attack");
+                if (attackChoice) {
+                    Gameplay.instance.send(`select ${attackChoice.option}`);
+                }
+            }
         });
         innerElement.css({ zIndex: CARD_ZINDEX });
         this.element.append(innerElement);

@@ -81,6 +81,15 @@ export class Stage implements IPromptListener {
                 $(card).find("*").removeClass("selectable");
             }
         }
+        if (this.state?.self.active) {
+            const active = this.getCard(this.state.self.active.id)!;
+            const attackChoice = choices.find(c => c.type === "attack");
+            if (attackChoice) {
+                active.element.addClass("selectable");
+            } else {
+                active.element.removeClass("selectable");
+            }
+        }
     }
 
     public isMe(id: number): boolean {

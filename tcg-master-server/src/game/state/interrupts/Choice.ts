@@ -8,7 +8,8 @@ export interface ITargetable {
 };
 
 export enum TargetType {
-    PlayCard = "play_card"
+     PlayCard = "play_card"
+    ,Attack = "attack"
 };
 
 @Serializable()
