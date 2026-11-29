@@ -1,0 +1,62 @@
+.float-menu {
+    position: absolute;
+    background-color: #111111cc;
+    border: 1px solid #dedede;
+    box-shadow: 8px 8px 4px black;
+    z-index: 10000;
+    padding: 5px;
+    color: #dedede;
+}
+
+.float-menu hr {
+    margin: 2px 0;
+}
+
+.float-menu .energy-icon {
+    width: 0.7lh;
+    height: 0.7lh;
+}
+
+.float-menu .float-menu-option {
+    padding: 5px;
+}
+
+.float-menu .float-menu-option:hover {
+    cursor: pointer;
+    background-color: #555555cc;
+}
+
+.float-menu .attack-panel {
+    min-height: 40px;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.float-menu .attack-panel .attack-cost {
+    width: 20%;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.float-menu .attack-panel .attack-name {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+}
+
+.float-menu .attack-panel .attack-damage {
+    min-width: 20%;
+    font-weight: bold;
+    display: inline-flex;
+    justify-content: right;
+    align-items: center;
+}
+
+.float-menu .attack-text {
+    padding-top: 5px;
+    font-size: 0.7em;
+}

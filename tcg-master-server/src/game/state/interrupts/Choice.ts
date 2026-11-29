@@ -10,6 +10,7 @@ export interface ITargetable {
 export enum TargetType {
      PlayCard = "play_card"
     ,Attack = "attack"
+    ,AttackName = "attack_name"
 };
 
 @Serializable()
@@ -50,6 +51,10 @@ export class Choice {
 
     @Serialize()
     public aiScoreOffset: number = 0;
+
+    public get data(): any {
+        return {};
+    }
 
     public constructor(target: ITargetable) {
         this.parts = typeof target.targetName === "string" ? [ target.targetName ] : target.targetName;

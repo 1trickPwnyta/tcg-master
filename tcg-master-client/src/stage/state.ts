@@ -7,9 +7,8 @@ export type CardState = {
 
 export type PokemonCardState = CardState & {
     damage: number;
-    attachments: {
-        cards: CardState[]
-    };
+    attachments: { cards: CardState[] };
+    attacks: { cost: string, name: string, damage?: string, text?: string }[];
 };
 
 export type Player = {

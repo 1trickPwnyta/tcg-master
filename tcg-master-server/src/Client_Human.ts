@@ -107,10 +107,11 @@ export class Client_Human extends Client {
             option: (i + 1).toString(),
             target: c.id as string | number | null,
             type: c.targetType as string | undefined,
-            parts: Client.tokenize(...c.parts)
+            parts: Client.tokenize(...c.parts),
+            data: c.data
         }));
         if (!interrupt.force) {
-            userChoices.push({ option: "`", target: null, type: "cancel", parts: [ { name: "(cancel)" } ] });
+            userChoices.push({ option: "`", target: null, type: "cancel", parts: [ { name: "(cancel)" } ], data: {} });
         }
         
         this.socket.emit("ASK", {

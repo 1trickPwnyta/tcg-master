@@ -1,6 +1,6 @@
 import { pathToFileURL } from "url";
 import path from "path";
-import { ITargetable } from "../state/interrupts/Choice.js";
+import { ITargetable, TargetType } from "../state/interrupts/Choice.js";
 import { EnergyTypeDef } from "../../defs/EnergyTypeDef.js";
 import { AttackComp } from "./comps/AttackComp.js";
 import { IAttackData } from "../../defs/IDefData.js";
@@ -23,6 +23,7 @@ export class Attack implements ITargetable {
     public readonly damageLabel?: string;
     public readonly text?: string;
     public readonly comps: AttackComp[];
+    public readonly targetType: TargetType = TargetType.AttackName;
 
     private readonly attackData: IAttackData;
 

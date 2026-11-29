@@ -1,9 +1,11 @@
 import $ from "jquery";
-import { Gameplay } from "../gameplay";
+import { Gameplay, type Choice } from "../gameplay";
 import { Vector } from "./math";
 import { StageObject } from "./object";
-import { CARD_SIZE, Stage } from "./stage";
+import { ACTIVE_POSITION, CARD_SIZE, Stage, STAGE_SIZE } from "./stage";
 import type { CardState, PokemonCardState } from "./state";
+import { CardinalDirection, FloatMenu, FloatMenuOption } from "./FloatMenu";
+import { ActiveMenu } from "./ActiveMenu";
 
 const CARD_OFFSET = 15;
 const CARD_ZINDEX = 100;
@@ -38,9 +40,10 @@ export class Card extends StageObject {
             }
 
             if (this.stage.state?.self.active?.id === this.id) {
-                const attackChoice = Gameplay.instance.choices?.find(c => c.type === "attack");
-                if (attackChoice) {
-                    Gameplay.instance.send(`select ${attackChoice.option}`);
+                const mainChoice = Gameplay.instance.choices?.find(c => c.type === "play_card");
+                if (mainChoice) {
+                    const menu = new ActiveMenu(stage);
+                    menu.open(this.position.translate(-CARD_SIZE.x / 2 - 10, 0), CardinalDirection.Left);
                 }
             }
         });

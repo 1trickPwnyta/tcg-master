@@ -11,6 +11,7 @@ import { EventHandler_Banner } from "./events/EventHandler_Banner";
 import { StageObject } from "./object";
 import { Gameplay, type Choice, type IPromptListener } from "../gameplay";
 import { EventHandler_Trainer } from "./events/EventHandler_Trainer";
+import type { FloatMenu } from "./FloatMenu";
 
 export const STAGE_SIZE = new Vector(600, 600);
 export const CARD_SIZE = new Vector(72, 99);
@@ -37,6 +38,7 @@ export class Stage implements IPromptListener {
     public freeze: boolean = false;
     public readonly once: boolean = false;
     public centerCard: CardState | null = null;
+    private floatMenu: FloatMenu | null = null;
 
     public get state(): State | undefined {
         return this._state;
@@ -77,8 +79,6 @@ export class Stage implements IPromptListener {
         for (const card of this.hand.children()) {
             if (playCardChoice || targets.includes($(card).prop("card_id"))) {
                 $(card).find("*").addClass("selectable");
-            } else {
-                $(card).find("*").removeClass("selectable");
             }
         }
         if (this.state?.self.active) {
@@ -86,9 +86,17 @@ export class Stage implements IPromptListener {
             const attackChoice = choices.find(c => c.type === "attack");
             if (attackChoice) {
                 active.element.addClass("selectable");
-            } else {
-                active.element.removeClass("selectable");
             }
+        }
+    }
+
+    public registerFloatMenu(menu: FloatMenu) {
+        this.floatMenu = menu;
+    }
+
+    public unregisterFloatMenu(menu: FloatMenu) {
+        if (this.floatMenu == menu) {
+            this.floatMenu = null;
         }
     }
 
@@ -169,6 +177,12 @@ export class Stage implements IPromptListener {
             card.position = ACTIVE_POSITION;
             card.perspective = perspective;
             card.draw();
+
+            // Hide the attack menu when no attack choices are available
+            if (!Gameplay.instance.choices?.some(c => c.type === "attack_name")) {
+                const menu = $("#attack-menu");
+                menu.css("display", "none");
+            }
         }
 
         let benchPosition = BENCH_POSITION.translate(-(player.bench.length - 1) * BENCH_OFFSET / 2, 0);
@@ -303,5 +317,14 @@ export class Stage implements IPromptListener {
         }
 
         return points;
+    }
+
+    public onAnywhereClick(event: JQuery.ClickEvent) {
+        if (this.floatMenu) {
+            const rect = this.floatMenu.element[0].getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+                this.floatMenu.close();
+            }
+        }
     }
 };

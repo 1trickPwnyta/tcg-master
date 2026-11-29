@@ -13,6 +13,7 @@ export type Choice = {
     target: string | number | null;
     type?: string;
     parts: any[];
+    data: any;
 };
 
 export interface IPromptListener {
@@ -253,5 +254,9 @@ export class Gameplay implements IEventConsumer {
         image.css("display", "none");
         showcase.append(image);
         image.fadeIn(200);
+    }
+
+    public onAnywhereClick(event: JQuery.ClickEvent) {
+        this.stage.onAnywhereClick(event);
     }
 };

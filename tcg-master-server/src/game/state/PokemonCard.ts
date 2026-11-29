@@ -41,6 +41,9 @@ export class PokemonCard extends Card {
     @Serialize()
     public evolutionEligible: boolean = false;
 
+    @ClientSerialize()
+    private readonly attacks: { cost: string, name: string, damage?: string, text?: string }[];
+
     public get fullTokens(): any[] {
         return [ this.owner, "'s", this ];
     }
@@ -116,6 +119,12 @@ export class PokemonCard extends Card {
     public constructor(id: number, engine: GameEngine, def: PokemonCardDef, owner: Player) {
         super(id, engine, def, owner);
         this.attachments = new Attachments(this.id * 100000, this.engine, owner, this);
+        this.attacks = def.attacks.map(a => ({
+            cost: a.cost.map(e => e.symbol).join(""),
+            name: a.name,
+            damage: a.damageLabel,
+            text: a.text
+        }));
     }
 
     public override play(): boolean {
