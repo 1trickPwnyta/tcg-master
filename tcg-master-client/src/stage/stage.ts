@@ -10,6 +10,7 @@ import { EventHandler_CoinFlip } from "./events/EventHandler_CoinFlip";
 import { EventHandler_Banner } from "./events/EventHandler_Banner";
 import { StageObject } from "./object";
 import { Gameplay, type Choice, type IPromptListener } from "../gameplay";
+import { EventHandler_Trainer } from "./events/EventHandler_Trainer";
 
 export const STAGE_SIZE = new Vector(600, 600);
 export const CARD_SIZE = new Vector(72, 99);
@@ -19,7 +20,7 @@ export const BENCH_OFFSET = STAGE_SIZE.x / 7;
 export const DECK_POSITION = new Vector(STAGE_SIZE.x * 31 / 40, STAGE_SIZE.y * 7 / 11);
 export const DISCARD_POSITION = new Vector(STAGE_SIZE.x * 11 / 12, STAGE_SIZE.y * 31 / 44);
 export const PRIZE_POSITION = new Vector(STAGE_SIZE.x / 6, STAGE_SIZE.y * 15 / 22);
-export const HAND_LOCATION = new Vector(STAGE_SIZE.x / 2, STAGE_SIZE.y + CARD_SIZE.y / 2);
+export const HAND_POSITION = new Vector(STAGE_SIZE.x / 2, STAGE_SIZE.y + CARD_SIZE.y / 2);
 
 export enum Perspective {
     Favoring,
@@ -35,6 +36,7 @@ export class Stage implements IPromptListener {
     private cards: Card[] = [];
     public freeze: boolean = false;
     public readonly once: boolean = false;
+    public centerCard: CardState | null = null;
 
     public get state(): State | undefined {
         return this._state;
@@ -55,6 +57,7 @@ export class Stage implements IPromptListener {
         this.handlers.set("attack", new EventHandler_Attack(this));
         this.handlers.set("damage", new EventHandler_Damage(this));
         this.handlers.set("coin", new EventHandler_CoinFlip(this));
+        this.handlers.set("trainer", new EventHandler_Trainer(this));
     }
 
     public onPrompt(choices: Choice[]) {
@@ -141,6 +144,13 @@ export class Stage implements IPromptListener {
             this.drawPlayer(Perspective.Opposing, this.state.opponent);
         }
 
+        if (this.centerCard) {
+            const card = new Card(this, this.centerCard);
+            card.position = STAGE_SIZE.half();
+            card.perspective = this.isMe(this.centerCard.owner_id) ? Perspective.Favoring : Perspective.Opposing;
+            card.draw();
+        }
+
         this.highlightTargets(Gameplay.instance.choices ?? []);
     }
 
@@ -212,19 +222,21 @@ export class Stage implements IPromptListener {
         }
 
         if (Array.isArray(player.hand)) {
-            const hand = player.hand as CardState[];
+            const hand = (player.hand as CardState[]).filter(c => c.id !== this.centerCard?.id);
             
             for (const removed of this.hand.children().filter(function() {
-                return !hand.some(c => c.id === $(this).prop("card_id"));
+                const id = $(this).prop("card_id");
+                return !hand.some(c => c.id === id);
             })) {
                 $(removed).remove();
             }
 
             const rect = this.hand[0].getBoundingClientRect();
             const cardWidth = rect.height * 0.8 / 1.5 / rect.width;
-            const handSeparation = player.hand.length > 1 ? Math.min((96 - cardWidth * 100) / (player.hand.length - 1), 13) : 0;
-            for (let i = 0; i < player.hand.length; i++) {
+            const handSeparation = hand.length > 1 ? Math.min((96 - cardWidth * 100) / (hand.length - 1), 13) : 0;
+            for (let i = 0; i < hand.length; i++) {
                 const card = hand[i];
+
                 let shell;
                 const existing = this.hand.children().filter(function() {
                     return $(this).prop("card_id") === card.id;

@@ -41,8 +41,9 @@ export class TrainerWorker_Discard extends TrainerWorker {
 
     public override execute(context: TrainerContext): void {
         if (this.amount === "all") {
-            while (context.player.hand.count) {
-                context.player.hand.cards[0].discard();
+            let card;
+            while ((card = context.player.hand.cards.find(c => c.id !== context.card.id))) {
+                card.discard();
             }
         } else {
             for (let i = 0; i < this.amount; i++) {

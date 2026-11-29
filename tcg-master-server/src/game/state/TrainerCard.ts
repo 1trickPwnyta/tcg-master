@@ -1,4 +1,5 @@
 import { AcceptanceReport } from "../../AcceptanceReport.js";
+import { ClientEventType } from "../../Client.js";
 import { TrainerCardDef } from "../../defs/TrainerCardDef.js";
 import { TrainerContext } from "../trainers/TrainerContext.js";
 import { Card } from "./Card.js";
@@ -22,6 +23,11 @@ export class TrainerCard extends Card {
 
         if (this.def.preannounce && targets.length === 0) {
             this.engine.send(this.owner, "used", this, ".");
+            this.engine.showcase(this);
+            this.engine.sendEvent({
+                type: ClientEventType.Trainer,
+                args: { owner: this.owner_id, trainer: this }
+            });
         }
 
         const interrupt = this.acquireTargets(...targets);
@@ -32,9 +38,13 @@ export class TrainerCard extends Card {
 
         if (!this.def.preannounce) {
             this.engine.send(this.owner, "used", this, ".");
+            this.engine.showcase(this);
+            this.engine.sendEvent({
+                type: ClientEventType.Trainer,
+                args: { owner: this.owner_id, trainer: this }
+            });
         }
         
-        this.engine.showcase(this);
         this.execute(...targets);
         if (this.location == this.owner.hand) {
             this.discard();

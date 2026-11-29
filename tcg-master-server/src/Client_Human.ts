@@ -10,8 +10,8 @@ import { ClientSerializationReplacer } from "./game/state/serializer.js";
 export class Client_Human extends Client {
     public readonly socket: Socket;
 
-    public constructor(socket: Socket) {
-        super();
+    public constructor(name: string, socket: Socket) {
+        super(name);
         this.socket = socket;
         this.socket.emit("NEW");
 

@@ -29,7 +29,7 @@ export class SetupEngine extends SubEngine {
                 { def: DefDatabase.get<CardDef>("BaseSet.ItemFinder"), count: 3 },
                 { def: DefDatabase.get<CardDef>("BaseSet.SuperEnergyRemoval"), count: 2 },
                 { def: DefDatabase.get<CardDef>("BaseSet.PlusPower"), count: 2 },
-                { def: DefDatabase.get<CardDef>("BaseSet.Lass"), count: 1 },
+                { def: DefDatabase.get<CardDef>("BaseSet.Lass"), count: 2 },
                 { def: DefDatabase.get<CardDef>("BaseSet.FightingEnergy"), count: 9 },
                 { def: DefDatabase.get<CardDef>("BaseSet.LightningEnergy"), count: 7 },
                 { def: DefDatabase.get<CardDef>("BaseSet.DoubleColorlessEnergy"), count: 2 }
@@ -66,6 +66,8 @@ export class SetupEngine extends SubEngine {
                     this.state.players[1].deck.add(card);
                 }
             }
+
+            this.engine.sendSync();
             for (const player of this.state.players) {
                 player.deck.shuffle();
                 const mulligans = this.setupDraw(player);

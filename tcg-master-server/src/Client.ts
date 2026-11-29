@@ -11,6 +11,7 @@ export enum ClientEventType {
     ,Attack = "attack"
     ,Damage = "damage"
     ,CoinFlip = "coin"
+    ,Trainer = "trainer"
 };
 
 export type ClientEvent = {
@@ -19,9 +20,14 @@ export type ClientEvent = {
 };
 
 export abstract class Client {
+    public readonly name: string;
     public engine: GameEngine | undefined;
     public player_id: number | undefined;
     public player?: Player;
+
+    public constructor(name: string) {
+        this.name = name;
+    }
 
     public abstract start(): void;
 

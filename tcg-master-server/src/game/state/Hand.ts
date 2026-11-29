@@ -3,7 +3,6 @@ import { TrainerCardDef } from "../../defs/TrainerCardDef.js";
 import { Card } from "./Card.js";
 import { Location } from "./Location.js";
 import { Serializable } from "./serializer.js";
-import { TrainerCard } from "./TrainerCard.js";
 
 @Serializable()
 export class Hand extends Location {
@@ -13,7 +12,7 @@ export class Hand extends Location {
 
     public shuffleIntoDeck() {
         while (this.count) {
-            this.owner.deck.add(this.cards.pop()!);
+            this.owner.deck.add(this.cards[0]);
         }
         this.owner.deck.shuffle();
     }

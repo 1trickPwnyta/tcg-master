@@ -1,14 +1,20 @@
+import $ from "jquery";
 import { Card, type PokemonCard } from "../cards";
 import { StageObject } from "../object";
-import { ACTIVE_POSITION, BENCH_POSITION, CARD_SIZE, DECK_POSITION, DISCARD_POSITION, HAND_LOCATION as HAND_POSITION, Perspective, PRIZE_POSITION, STAGE_SIZE } from "../stage";
+import { ACTIVE_POSITION, BENCH_POSITION, CARD_SIZE, DECK_POSITION, DISCARD_POSITION, HAND_POSITION as HAND_POSITION, Perspective, PRIZE_POSITION, STAGE_SIZE } from "../stage";
 import type { CardState, PokemonCardState } from "../state";
 import { EventHandler } from "./EventHandler";
+import { Vector } from "../math";
 
 export type Location = "active" | "bench" | "discard" | "deck" | "prizes" | "hand" | number | undefined;
 
 export class EventHandler_CardMove extends EventHandler {
     public override onEvent(args: { owner: number, mover: CardState, from: Location, to: Location }, callback: () => void) {
-        let targetPosition;
+        const cardFromHand = this.stage.hand.children().filter(function() {
+            return $(this).prop("card_id") === args.mover.id;
+        });
+        
+        let targetPosition: Vector | undefined;
         let attachedToCard: PokemonCard | undefined;
         if (typeof args.to === "number") {
             attachedToCard = this.stage.getCard(args.to) as PokemonCard | undefined;
@@ -25,16 +31,25 @@ export class EventHandler_CardMove extends EventHandler {
             }
         }
 
-        let sourcePosition;
+        let sourcePosition: Vector | undefined;
         let attachedFromCard: PokemonCard | undefined;
         if (typeof args.from === "number") {
             attachedFromCard = this.stage.getCard(args.from) as PokemonCard | undefined;
             sourcePosition = attachedFromCard?.position;
+        } else if (this.stage.centerCard?.id === args.mover.id) {
+            sourcePosition = STAGE_SIZE.half();
         } else {
             switch (args.from) {
                 case "active": sourcePosition = ACTIVE_POSITION; break;
                 case "bench": sourcePosition = BENCH_POSITION; break;
-                case "hand": sourcePosition = HAND_POSITION; break;
+                case "hand":
+                    if (this.stage.isMe(args.owner) && cardFromHand.length) {
+                        const rect = cardFromHand.parent()[0].getBoundingClientRect();
+                        sourcePosition = new Vector(parseInt(cardFromHand.css("left")) / rect.width * STAGE_SIZE.x, HAND_POSITION.y);
+                    } else {
+                        sourcePosition = HAND_POSITION;
+                    }
+                    break;
                 case "deck": sourcePosition = DECK_POSITION; break;
                 case "discard": sourcePosition = DISCARD_POSITION; break;
                 case "prizes": sourcePosition = PRIZE_POSITION; break;
@@ -73,30 +88,38 @@ export class EventHandler_CardMove extends EventHandler {
                 card.draw();
             }
 
+            const player = stage.getPlayer(args.owner);
+            if (this.stage.centerCard?.id === args.mover.id) {
+                this.stage.centerCard = null;
+            } else if (player) {
+                if (attachedFromCard) {
+                    attachedFromCard.state.attachments.cards.splice(attachedFromCard.state.attachments.cards.findIndex(c => c.id === args.mover.id), 1);
+                } else if (args.from === "active") {
+                    player.active = undefined;
+                } else if (args.from === "bench") {
+                    player.bench.splice(player.bench.findIndex((c: CardState) => c.id === args.mover.id), 1);
+                } else if (args.from === "discard") {
+                    player.discard.pop();
+                } else if (args.from === "hand" && Array.isArray(player.hand)) {
+                    player.hand.splice(player.hand.findIndex((c: CardState) => c.id === args.mover.id), 1);
+                    if (cardFromHand.length) {
+                        cardFromHand.remove();
+                    }
+                } else if (args.from === "prizes") {
+                    player.prizes--;
+                } else if (args.from === "deck") {
+                    player.deck--;
+                }
+            }
+
             card.element.css("z-index", 1000);
             card.element.animate({
                 left: `${targetPosition.x}px`,
                 top: `${targetPosition.y}px`
             }, 200, function() {
                 card.remove();
-                const player = stage.getPlayer(args.owner);
+                
                 if (player) {
-                    if (attachedFromCard) {
-                        attachedFromCard.state.attachments.cards.splice(attachedFromCard.state.attachments.cards.findIndex(c => c.id === args.mover.id), 1);
-                    } else if (args.from === "active") {
-                        player.active = undefined;
-                    } else if (args.from === "bench") {
-                        player.bench.splice(player.bench.findIndex((c: CardState) => c.id === args.mover.id), 1);
-                    } else if (args.from === "discard") {
-                        player.discard.pop();
-                    } else if (args.from === "hand" && Array.isArray(player.hand)) {
-                        player.hand.splice(player.hand.findIndex((c: CardState) => c.id === args.mover.id), 1);
-                    } else if (args.from === "prizes") {
-                        player.prizes--;
-                    } else if (args.from === "deck") {
-                        player.deck--;
-                    }
-
                     if (attachedToCard) {
                         attachedToCard.state.attachments.cards.push(args.mover);
                     } else if (args.to === "active") {

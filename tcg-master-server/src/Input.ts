@@ -24,14 +24,14 @@ export class Input {
             console.log(`Client connected: ${socket.id}`);
             socket.on("START", (args: { name: string, opponent: "com" | "human" }) => {
                 if (args.opponent === "com") {
-                    Input.startGame(args.name, new Client_Human(socket), "COM");
+                    Input.startGame(new Client_Human(args.name, socket));
                 } else if (args.opponent === "human") {
                     if (matchQueue.length) {
                         const match = matchQueue.splice(0, 1)[0];
                         console.log(`Matched ${args.name} with ${match.name}. Queue: ${matchQueue.map(q => q.name).join(", ")}`);
                         match.socket.emit("MATCH");
                         socket.emit("MATCH");
-                        Input.startGame(match.name, new Client_Human(match.socket), args.name, new Client_Human(socket));
+                        Input.startGame(new Client_Human(match.name, match.socket), new Client_Human(args.name, socket));
                     } else {
                         matchQueue.push({ name: args.name, socket: socket });
                         console.log(`Added ${args.name} to match queue. Queue: ${matchQueue.map(q => q.name).join(", ")}`);
@@ -41,12 +41,12 @@ export class Input {
         });
     }
 
-    private static startGame(name1: string, client1: Client, name2: string, client2?: Client) {
+    private static startGame(client1: Client, client2?: Client) {
         const engine = new GameEngine(client1, client2);
+        client1.start();
+        client2?.start();
         setTimeout(() => {
-            engine.start(name1, name2);
-            client1.start();
-            client2?.start();
+            engine.start();
         }, 1000); // Wait a second to allow clients to join before the game begins, if they don't nbd
     }
 };

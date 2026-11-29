@@ -15,10 +15,6 @@ export class Client_AI extends Client {
     public invalid: boolean = false;
     protected interrupt_id: number | null = null;
 
-    public constructor() {
-        super();
-    }
-
     public override start() { }
 
     public override send(_: number, ...parts: any[]) {

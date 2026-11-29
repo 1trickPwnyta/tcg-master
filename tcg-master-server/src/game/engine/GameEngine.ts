@@ -30,7 +30,7 @@ export class GameEngine {
         if (client1) {
             client1.engine = this;
         } else if (client1 === undefined) {
-            client1 = new Client_AI();
+            client1 = new Client_AI("COM");
             client1.engine = this;
         }
         if (client1) {
@@ -40,7 +40,7 @@ export class GameEngine {
         if (client2) {
             client2.engine = this;
         } else if (client2 === undefined) {
-            client2 = new Client_AI();
+            client2 = new Client_AI("COM");
             client2.engine = this;
         }
         if (client2) {
@@ -50,15 +50,17 @@ export class GameEngine {
 
         this.interrupts = new InterruptEngine(this);
         this.search = new SearchEngine(this);
+
+        if (this.clients.length === 2) {
+            this._game = new Game(this, { prizes: this.options.prizes ?? 6 });
+            this.game.players.push(new Player(1, this, this.clients[0].name));
+            this.clients[0].player = this.game.players[0];
+            this.game.players.push(new Player(2, this, this.clients[1].name));
+            this.clients[1].player = this.game.players[1];
+        }
     }
 
-    public start(player1name: string, player2name: string) {
-        this._game = new Game(this, { prizes: this.options.prizes ?? 6 });
-        this.game.players.push(new Player(1, this, player1name));
-        this.clients[0].player = this.game.players[0];
-        this.game.players.push(new Player(2, this, player2name));
-        this.clients[1].player = this.game.players[1];
-
+    public start() {
         this.game.update();
     }
 

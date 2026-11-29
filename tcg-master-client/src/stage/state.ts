@@ -1,5 +1,6 @@
 export type CardState = {
     id: number;
+    owner_id: number;
     name: string;
     graphicPath: string;
 };

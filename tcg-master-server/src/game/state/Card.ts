@@ -13,7 +13,7 @@ export abstract class Card extends State implements ITargetable {
     @Serialize()
     public readonly def_name: string;
 
-    @Serialize()
+    @Serialize() @ClientSerialize()
     public readonly owner_id: number;
 
     @Serialize()
