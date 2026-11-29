@@ -70,6 +70,14 @@ export class Stage implements IPromptListener {
                 card.element.removeClass("selectable");
             }
         }
+        const playCardChoice = choices.find(c => c.type === "play_card");
+        for (const card of this.hand.children()) {
+            if (playCardChoice || targets.includes($(card).prop("card_id"))) {
+                $(card).find("*").addClass("selectable");
+            } else {
+                $(card).find("*").removeClass("selectable");
+            }
+        }
     }
 
     public isMe(id: number): boolean {

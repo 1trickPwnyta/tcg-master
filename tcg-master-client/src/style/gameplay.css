@@ -16,7 +16,7 @@
     position: absolute;
     top: 10%;
     height: 80%;
-    aspect-ratio: 0.67;
+    aspect-ratio: 0.727;
 }
 
 #hand > div .card {
@@ -26,10 +26,17 @@
     background-size: contain;
     background-repeat: no-repeat;
     transition: translate 0.2s;
+    filter: brightness(60%);
 }
 
-#hand > div:hover .card {
+#hand > div:hover .card.selectable {
     translate: 0px -30%;
+}
+
+#hand > div .card.selectable {
+    box-shadow: 0 0 2cqh white;
+    cursor: pointer;
+    filter: brightness(100%);
 }
 
 #console {
