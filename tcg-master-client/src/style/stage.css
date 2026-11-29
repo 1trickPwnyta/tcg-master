@@ -23,6 +23,10 @@
     align-items: center;
 }
 
+#stage .card {
+    z-index: 100;
+}
+
 #stage .card div {
     position: absolute;
     background-size: contain;

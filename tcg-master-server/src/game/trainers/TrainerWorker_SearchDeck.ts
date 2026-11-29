@@ -36,7 +36,8 @@ export class TrainerWorker_SearchDeck extends TrainerWorker {
                 if (choices.length) {
                     return this.generateInterrupt(context)
                         .withPrompt("Select a card from your deck.")
-                        .withChoices(choices);
+                        .withChoices(choices)
+                        .forced();
                 } else {
                     context.addNullTarget();
                 }

@@ -89,9 +89,7 @@ export class EventHandler_CardMove extends EventHandler {
             }
 
             const player = stage.getPlayer(args.owner);
-            if (this.stage.centerCard?.id === args.mover.id) {
-                this.stage.centerCard = null;
-            } else if (player) {
+            if (player) {
                 if (attachedFromCard) {
                     attachedFromCard.state.attachments.cards.splice(attachedFromCard.state.attachments.cards.findIndex(c => c.id === args.mover.id), 1);
                 } else if (args.from === "active") {
@@ -135,9 +133,13 @@ export class EventHandler_CardMove extends EventHandler {
                     } else if (args.to === "deck") {
                         player.deck++;
                     }
-
-                    stage.draw();
                 }
+
+                if (stage.centerCard?.id === args.mover.id) {
+                    stage.centerCard = null;
+                }
+
+                stage.draw();
                 callback();
             });
         } else {

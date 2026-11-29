@@ -17,6 +17,7 @@
     top: 10%;
     height: 80%;
     aspect-ratio: 0.727;
+    transition: left 0.2s;
 }
 
 #hand > div .card {
