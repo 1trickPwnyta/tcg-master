@@ -9,7 +9,7 @@ import { EventHandler_Attack } from "./events/EventHandler_Attack";
 import { EventHandler_CoinFlip } from "./events/EventHandler_CoinFlip";
 import { EventHandler_Banner } from "./events/EventHandler_Banner";
 import { StageObject } from "./object";
-import { Gameplay, type Choice } from "../gameplay";
+import { Gameplay, type Choice, type IPromptListener } from "../gameplay";
 
 export const STAGE_SIZE = new Vector(600, 600);
 export const CARD_SIZE = new Vector(72, 99);
@@ -28,12 +28,13 @@ export enum Perspective {
 
 export type StageEvent = { type: string, args: any };
 
-export class Stage {
+export class Stage implements IPromptListener {
     private handlers: Map<string, EventHandler>;
     private _state?: State;
     private readonly objects: StageObject[] = [];
     private cards: Card[] = [];
     public freeze: boolean = false;
+    public readonly once: boolean = false;
 
     public get state(): State | undefined {
         return this._state;
@@ -54,6 +55,21 @@ export class Stage {
         this.handlers.set("attack", new EventHandler_Attack(this));
         this.handlers.set("damage", new EventHandler_Damage(this));
         this.handlers.set("coin", new EventHandler_CoinFlip(this));
+    }
+
+    public onPrompt(choices: Choice[]) {
+        this.highlightTargets(choices);
+    }
+
+    private highlightTargets(choices: Choice[]) {
+        const targets = choices.map(c => c.target);
+        for (const card of this.cards) {
+            if (targets.includes(card.id)) {
+                card.element.addClass("selectable");
+            } else {
+                card.element.removeClass("selectable");
+            }
+        }
     }
 
     public isMe(id: number): boolean {
@@ -116,6 +132,8 @@ export class Stage {
             this.drawPlayer(Perspective.Favoring, this.state.self);
             this.drawPlayer(Perspective.Opposing, this.state.opponent);
         }
+
+        this.highlightTargets(Gameplay.instance.choices ?? []);
     }
 
     private drawPlayer(perspective: Perspective, player: Player) {
@@ -190,7 +208,7 @@ export class Stage {
             
             for (const removed of this.hand.children().filter(function() {
                 return !hand.some(c => c.id === $(this).prop("card_id"));
-            }).find("*")) {
+            })) {
                 $(removed).remove();
             }
 

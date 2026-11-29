@@ -30,6 +30,10 @@
     background-repeat: no-repeat;
 }
 
+#stage .card.selectable {
+    box-shadow: 0 0 10px white;
+}
+
 #stage .facedown {
     background-image: url("/card-images/back.png");
     background-size: contain;

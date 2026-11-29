@@ -93,6 +93,8 @@ export class EventHandler_CardMove extends EventHandler {
                         player.hand.splice(player.hand.findIndex((c: CardState) => c.id === args.mover.id), 1);
                     } else if (args.from === "prizes") {
                         player.prizes--;
+                    } else if (args.from === "deck") {
+                        player.deck--;
                     }
 
                     if (attachedToCard) {
@@ -107,6 +109,8 @@ export class EventHandler_CardMove extends EventHandler {
                         player.hand.push(args.mover);
                     } else if (args.to === "prizes") {
                         player.prizes++;
+                    } else if (args.to === "deck") {
+                        player.deck++;
                     }
 
                     stage.draw();

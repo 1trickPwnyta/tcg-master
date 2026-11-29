@@ -85,6 +85,7 @@ export class Gameplay implements IEventConsumer {
     private constructor(socket: Socket) {
         this.socket = socket;
         this.stage = new Stage();
+        this.addPromptListener(this.stage);
         this.events = new EventQueue(this, this.socket);
     }
 
