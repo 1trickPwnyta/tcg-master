@@ -31,6 +31,12 @@ export class Card extends StageObject {
             backgroundImage: `url("/card-images/${state.graphicPath}")`
         });
         innerElement.on("mouseover", () => Gameplay.instance.showcase(state.graphicPath));
+        innerElement.on("click", () => {
+            const choice = Gameplay.instance.choices?.find(c => c.target === this.id);
+            if (choice) {
+                Gameplay.instance.send(`select ${choice.option}`);
+            }
+        });
         innerElement.css({ zIndex: CARD_ZINDEX });
         this.element.append(innerElement);
         this.stage.addCard(this);
