@@ -11,7 +11,7 @@ import { EventHandler_Banner } from "./events/EventHandler_Banner";
 import { StageObject } from "./object";
 import { Gameplay, type Choice, type IPromptListener } from "../gameplay";
 import { EventHandler_Trainer } from "./events/EventHandler_Trainer";
-import type { FloatMenu } from "./FloatMenu";
+import type { FloatMenu } from "./menus/FloatMenu";
 
 export const STAGE_SIZE = new Vector(600, 600);
 export const CARD_SIZE = new Vector(72, 99);
@@ -68,6 +68,16 @@ export class Stage implements IPromptListener {
 
     private highlightTargets(choices: Choice[]) {
         const targets = choices.map(c => c.target);
+
+        const playCardChoice = choices.find(c => c.type === "play_card");
+        for (const card of this.hand.children()) {
+            if (playCardChoice || targets.includes($(card).prop("card_id"))) {
+                $(card).find("*").addClass("selectable");
+            } else {
+                $(card).find("*").removeClass("selectable");
+            }
+        }
+
         for (const card of this.cards) {
             if (targets.includes(card.id)) {
                 card.element.addClass("selectable");
@@ -75,22 +85,25 @@ export class Stage implements IPromptListener {
                 card.element.removeClass("selectable");
             }
         }
-        const playCardChoice = choices.find(c => c.type === "play_card");
-        for (const card of this.hand.children()) {
-            if (playCardChoice || targets.includes($(card).prop("card_id"))) {
-                $(card).find("*").addClass("selectable");
-            }
-        }
-        if (this.state?.self.active) {
-            const active = this.getCard(this.state.self.active.id)!;
-            const attackChoice = choices.find(c => c.type === "attack");
-            if (attackChoice) {
-                active.element.addClass("selectable");
+        if (this.state) {
+            const playCardChoice = choices.find(c => c.type === "play_card");
+            if (playCardChoice) {
+                if (this.state.self.active) {
+                    const active = this.getCard(this.state.self.active.id)!;
+                    active.element.addClass("selectable");
+                }
+                for (const benched of this.state.self.bench) {
+                    const card = this.getCard(benched.id)!;
+                    card.element.addClass("selectable");
+                }
             }
         }
     }
 
     public registerFloatMenu(menu: FloatMenu) {
+        if (this.floatMenu) {
+            this.floatMenu.close(false);
+        }
         this.floatMenu = menu;
     }
 
@@ -323,7 +336,7 @@ export class Stage implements IPromptListener {
         if (this.floatMenu) {
             const rect = this.floatMenu.element[0].getBoundingClientRect();
             if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
-                this.floatMenu.close();
+                this.floatMenu.onClickOutside();
             }
         }
     }

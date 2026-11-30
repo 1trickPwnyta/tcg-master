@@ -83,7 +83,7 @@ export class SetupEngine extends SubEngine {
                     if (opponent.mulligans) {
                         return new InterruptSync(p)
                             .withPrompt("Will you draw additional cards?")
-                            .withChoices(Array.from({ length: opponent.mulligans }, (_, i) => Choice.fromInt(i + 1)))
+                            .withChoices(Array.from({ length: opponent.mulligans }, (_, i) => Choice.fromText(`${i + 1} card${i > 0 ? "s" : ""}`, i + 1)))
                             .withResolution(InterruptResolution.UseMulliganBonus)
                             .withCancelResolution(InterruptResolution.SkipMulliganBonus)
                             .withArgs(p.id);

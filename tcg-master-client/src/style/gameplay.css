@@ -5,6 +5,27 @@
     height: 100%;
 }
 
+#instruction {
+    height: 40px;
+    background-color: #212121;
+    color: #dedede;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 10px;
+}
+
+#instruction span {
+    display: inline-block;
+    text-align: center;
+    flex: 1;
+}
+
+#instruction button {
+    min-width: 60px;
+    margin-left: 10px;
+}
+
 #hand {
     background-color: #444444;
     width: 100%;

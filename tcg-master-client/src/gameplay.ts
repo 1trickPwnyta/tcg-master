@@ -5,8 +5,10 @@ import { UI } from "./ui";
 import { PvP } from "./pvp";
 import config from "../config.json" with { type: "json" };
 import { Storage } from "./storage";
-import { Stage, type StageEvent } from "./stage/stage";
+import { Stage, STAGE_SIZE, type StageEvent } from "./stage/stage";
 import type { State } from "./stage/state";
+import { FloatMenu, FloatMenuOption } from "./stage/menus/FloatMenu";
+import { Vector } from "./stage/math";
 
 export type Choice = {
     option: string;
@@ -223,7 +225,41 @@ export class Gameplay implements IEventConsumer {
 
     private processPrompt(prompt: { text: any[], choices: Choice[] }) {
         this._choices = prompt.choices;
-        $("#prompt").html(this.detokenize(prompt.text));
+        const text = this.detokenize(prompt.text);
+        $("#prompt").html(text);
+
+        $("#instruction").html(`<span>${text}</span>`);
+        const nonTargetChoices = prompt.choices.filter(c => c.type !== "cancel" && (typeof c.target !== "number" || (!this.stage.getCard(c.target) && !this.stage.hand.children().filter(function() {
+            return $(this).prop("card_id") === c.target;
+        }).length)));
+        if (nonTargetChoices.length) {
+            const choose = $("<button>");
+            choose.text("Choose...");
+            const openMenu = () => {
+                const menu = new FloatMenu(this.stage, nonTargetChoices.map(c => FloatMenuOption.fromText(this.detokenize(c.parts), () => {
+                    this.send(`select ${c.option}`);
+                })), false);
+                let x = choose[0].getBoundingClientRect().right;
+                const rect = this.stage.element[0].getBoundingClientRect();
+                x = Math.min(rect.right, x);
+                x = Math.max(rect.left, x);
+                x = (x - rect.left) / rect.width * STAGE_SIZE.x;
+                menu.open(new Vector(x, STAGE_SIZE.y));
+            };
+            choose.on("click", openMenu);
+            $("#instruction").append(choose);
+            setTimeout(openMenu, 1); // Wait to ensure the button has been placed and we can calculate the position
+        }
+        const cancelChoice = prompt.choices.find(c => c.type === "cancel");
+        if (cancelChoice) {
+            const cancel = $("<button>");
+            cancel.text("Cancel");
+            cancel.on("click", () => {
+                this.sendCancel();
+            });
+            $("#instruction").append(cancel);
+        }
+
         $("#choices").html(prompt.choices.map(c => `[${c.option}] ` + this.detokenize(c.parts)).join("<br />"));
         for (const listener of this.promptListeners) {
             listener.onPrompt(this._choices);
@@ -234,6 +270,7 @@ export class Gameplay implements IEventConsumer {
     private wait() {
         this._choices = null;
         $("#prompt").text("Please stand by...");
+        $("#instruction").text("Please stand by...");
         $("#choices").html("");
     }
 

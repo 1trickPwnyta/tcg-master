@@ -2,16 +2,18 @@ import $ from "jquery";
 import { Gameplay } from "../gameplay";
 import { Vector } from "./math";
 import { StageObject } from "./object";
-import { CARD_SIZE, Stage } from "./stage";
+import { CARD_SIZE, Stage, STAGE_SIZE } from "./stage";
 import type { CardState, PokemonCardState } from "./state";
-import { CardinalDirection } from "./FloatMenu";
-import { ActiveMenu } from "./ActiveMenu";
+import { CardinalDirection } from "./menus/FloatMenu";
+import { ActiveMenu } from "./menus/ActiveMenu";
+import { BenchMenu } from "./menus/BenchMenu";
 
 const CARD_OFFSET = 15;
 const CARD_ZINDEX = 100;
 
 export class Card extends StageObject {
     public readonly id: number;
+    public readonly name: string;
     private readonly _state: CardState;
 
     public get state(): CardState {
@@ -21,6 +23,7 @@ export class Card extends StageObject {
     public constructor(stage: Stage, state: CardState) {
         super(stage, "card");
         this.id = state.id;
+        this.name = state.name;
         this._state = state;
         this.element.css({
             width: `${CARD_SIZE.x}px`,
@@ -39,11 +42,19 @@ export class Card extends StageObject {
                 Gameplay.instance.send(`select ${choice.option}`);
             }
 
-            if (this.stage.state?.self.active?.id === this.id) {
-                const mainChoice = Gameplay.instance.choices?.find(c => c.type === "play_card");
-                if (mainChoice) {
+            const mainChoice = Gameplay.instance.choices?.find(c => c.type === "play_card");
+            if (mainChoice) {
+                if (this.stage.state?.self.active?.id === this.id) {
                     const menu = new ActiveMenu(stage);
                     menu.open(this.position.translate(-CARD_SIZE.x / 2 - 10, 0), CardinalDirection.Left);
+                }
+
+                if (this.stage.state?.self.bench.some(b => b.id === this.id)) {
+                    const menu = new BenchMenu(stage, this);
+                    menu.open(
+                        this.position.translate((this.position.x < STAGE_SIZE.x / 2 ? 1 : -1) * (CARD_SIZE.x / 2 + 10), 0),
+                        this.position.x < STAGE_SIZE.x / 2 ? CardinalDirection.Right : CardinalDirection.Left
+                    );
                 }
             }
         });

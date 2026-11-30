@@ -1,7 +1,7 @@
 import $ from "jquery";
 import { FloatMenu, FloatMenuOption } from "./FloatMenu";
-import type { Stage } from "./stage";
-import { Gameplay, type Choice } from "../gameplay";
+import type { Stage } from "../stage";
+import { Gameplay, type Choice } from "../../gameplay";
 
 export class ActiveMenu extends FloatMenu {
     public constructor(stage: Stage) {

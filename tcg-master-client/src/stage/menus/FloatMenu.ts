@@ -1,7 +1,7 @@
 import $ from "jquery";
-import { STAGE_SIZE, type Stage } from "./stage";
-import type { Vector } from "./math";
-import { Gameplay } from "../gameplay";
+import { STAGE_SIZE, type Stage } from "../stage";
+import type { Vector } from "../math";
+import { Gameplay } from "../../gameplay";
 
 export enum CardinalDirection {
     Left, Up, Right, Down
@@ -41,7 +41,7 @@ export class FloatMenuOption {
         const This = this;
         this.element.on("click", function() {
             action();
-            This.menu?.close();
+            This.menu?.close(false);
         });
     }
 };
@@ -50,13 +50,15 @@ export class FloatMenu {
     private readonly stage: Stage;
     private readonly options: FloatMenuOption[];
     public readonly element: JQuery<HTMLElement>;
+    private readonly cancelOnClickOutside: boolean;
 
-    public constructor(stage: Stage, options: FloatMenuOption[]) {
+    public constructor(stage: Stage, options: FloatMenuOption[], cancelOnClickOutside: boolean = true) {
         this.stage = stage;
         this.options = options;
         for (const option of this.options) {
             option.menu = this;
         }
+        this.cancelOnClickOutside = cancelOnClickOutside;
 
         this.element = $("<div>", { class: "float-menu" });
         for (let i = 0; i < this.options.length; i++) {
@@ -89,13 +91,21 @@ export class FloatMenu {
         this.element.css(css);
         setTimeout(() => {
             this.stage.element.append(this.element);
+            this.element.fadeTo(200, 1);
             this.stage.registerFloatMenu(this);
         }, 1); // Wait a ms to avoid click anywhere from immediately closing the menu
     }
 
-    public close() {
-        this.element.remove();
-        Gameplay.instance.sendCancel();
-        this.stage.unregisterFloatMenu(this);
+    public close(cancel: boolean) {
+        const This = this;
+        this.element.fadeTo(200, 0, function() {
+            This.element.remove();
+            if (cancel) Gameplay.instance.sendCancel();
+            This.stage.unregisterFloatMenu(This);
+        });
+    }
+
+    public onClickOutside() {
+        this.close(this.cancelOnClickOutside);
     }
 };
