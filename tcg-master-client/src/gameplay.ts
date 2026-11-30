@@ -115,6 +115,13 @@ export class Gameplay implements IEventConsumer {
         $("#input")[0].focus();
     }
 
+    public sendCancel() {
+        const cancelChoice = this.choices?.find(c => c.type === "cancel");
+        if (cancelChoice) {
+            this.send(`select ${cancelChoice.option}`);
+        }
+    }
+
     public consumeEvent(event: GameEvent) {
         this.dirty = true;
 

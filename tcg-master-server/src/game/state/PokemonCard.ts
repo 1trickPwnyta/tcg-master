@@ -44,6 +44,9 @@ export class PokemonCard extends Card {
     @ClientSerialize()
     private readonly attacks: { cost: string, name: string, damage?: string, text?: string }[];
 
+    @ClientSerialize()
+    private readonly retreatCost: number;
+
     public get fullTokens(): any[] {
         return [ this.owner, "'s", this ];
     }
@@ -125,6 +128,7 @@ export class PokemonCard extends Card {
             damage: a.damageLabel,
             text: a.text
         }));
+        this.retreatCost = def.retreat;
     }
 
     public override play(): boolean {

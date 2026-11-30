@@ -1,7 +1,6 @@
 import $ from "jquery";
 import { STAGE_SIZE, type Stage } from "./stage";
 import type { Vector } from "./math";
-import { Card } from "./cards";
 import { Gameplay } from "../gameplay";
 
 export enum CardinalDirection {
@@ -13,25 +12,37 @@ export class FloatMenuOption {
         return $("<div>", { class: "float-menu-option" });
     }
 
-    public static fromText(text: string): FloatMenuOption {
+    public static fromText(text: string, action: () => void): FloatMenuOption {
         const element = FloatMenuOption.base.text(text);
-        return new FloatMenuOption(element);
+        return new FloatMenuOption(element, action);
     }
 
-    public static fromHtml(html: string): FloatMenuOption {
+    public static fromHtml(html: string, action: () => void): FloatMenuOption {
         const element = FloatMenuOption.base.html(html);
-        return new FloatMenuOption(element);
+        return new FloatMenuOption(element, action);
     }
 
-    public static fromElement(element: JQuery<HTMLElement>): FloatMenuOption {
+    public static fromElement(element: JQuery<HTMLElement>, action: () => void): FloatMenuOption {
         element.addClass("float-menu-option");
-        return new FloatMenuOption(element);
+        return new FloatMenuOption(element, action);
     }
 
+    public static get Cancel(): FloatMenuOption {
+        return FloatMenuOption.fromText("Cancel", () => {
+            Gameplay.instance.sendCancel();
+        });
+    }
+
+    public menu: FloatMenu | undefined;
     public readonly element: JQuery<HTMLElement>;
 
-    private constructor(element: JQuery<HTMLElement>) {
+    private constructor(element: JQuery<HTMLElement>, action: () => void) {
         this.element = element;
+        const This = this;
+        this.element.on("click", function() {
+            action();
+            This.menu?.close();
+        });
     }
 };
 
@@ -43,6 +54,9 @@ export class FloatMenu {
     public constructor(stage: Stage, options: FloatMenuOption[]) {
         this.stage = stage;
         this.options = options;
+        for (const option of this.options) {
+            option.menu = this;
+        }
 
         this.element = $("<div>", { class: "float-menu" });
         for (let i = 0; i < this.options.length; i++) {
@@ -81,10 +95,7 @@ export class FloatMenu {
 
     public close() {
         this.element.remove();
-        const cancelChoice = Gameplay.instance.choices?.find(c => c.type === "cancel");
-        if (cancelChoice) {
-            Gameplay.instance.send(`select ${cancelChoice.option}`);
-        }
+        Gameplay.instance.sendCancel();
         this.stage.unregisterFloatMenu(this);
     }
 };

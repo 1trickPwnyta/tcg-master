@@ -1,10 +1,10 @@
 import $ from "jquery";
-import { Gameplay, type Choice } from "../gameplay";
+import { Gameplay } from "../gameplay";
 import { Vector } from "./math";
 import { StageObject } from "./object";
-import { ACTIVE_POSITION, CARD_SIZE, Stage, STAGE_SIZE } from "./stage";
+import { CARD_SIZE, Stage } from "./stage";
 import type { CardState, PokemonCardState } from "./state";
-import { CardinalDirection, FloatMenu, FloatMenuOption } from "./FloatMenu";
+import { CardinalDirection } from "./FloatMenu";
 import { ActiveMenu } from "./ActiveMenu";
 
 const CARD_OFFSET = 15;

@@ -1,3 +1,4 @@
+import { AttackChoice } from "../AttackChoice.js";
 import { Choice } from "../Choice.js";
 import { InterruptSync } from "../Interrupt.js";
 import { InterruptResolution } from "../InterruptResolution.js";
@@ -49,7 +50,7 @@ export class InterruptWorker_Attack extends InterruptWorker {
         } else {
             context.engine.interrupts.interrupt(new InterruptSync(player)
                 .withPrompt("Which attack will", card, "use?")
-                .withChoices(card.def.attacks.map(a => new Choice(a).withPriority(100)))
+                .withChoices(card.def.attacks.map(a => new AttackChoice(a).withPriority(100)))
                 .withResolution(InterruptResolution.Attack));
             return true;
         }

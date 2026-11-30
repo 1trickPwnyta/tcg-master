@@ -10,6 +10,7 @@ export interface ITargetable {
 export enum TargetType {
      PlayCard = "play_card"
     ,Attack = "attack"
+    ,Retreat = "retreat"
     ,AttackName = "attack_name"
 };
 
