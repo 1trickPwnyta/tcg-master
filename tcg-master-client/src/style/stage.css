@@ -12,7 +12,7 @@
     height: 1lh;
     position: absolute;
     top: 5px;
-    right: 5px;
+    left: 0px;
     display: flex;
     justify-content: center;
 }
@@ -135,6 +135,18 @@
     background-color: black;
 }
 
+#stage .card-draw-down {
+    --anim-flip: card-flip-down 0.1s;
+}
+
+#stage .card-draw-up {
+    --anim-flip: card-flip-up 0.1s;
+}
+
+#stage .card-draw {
+    animation: card-draw 1s, var(--anim-flip);
+}
+
 @keyframes spritesheet {
     0% {
         background-position: 0 0;
@@ -186,5 +198,38 @@
     100% {
         transform: translate(0px, 0px);
         box-shadow: 0 0 0px 0px black;
+    }
+}
+
+@keyframes card-flip-down {
+    0% {
+        scale: 1 1;
+    }
+    100% {
+        scale: 0 1;
+    }
+}
+
+@keyframes card-flip-up {
+    0% {
+        scale: 0 1;
+    }
+    100% {
+        scale: 1 1;
+    }
+}
+
+@keyframes card-draw {
+    0% {
+        transform: scale(1);
+    }
+    25% {
+        transform: scale(2);
+    }
+    75% {
+        transform: scale(2);
+    }
+    100% {
+        transform: scale(1);
     }
 }

@@ -67,18 +67,46 @@ export class EventHandler_CardMove extends EventHandler {
             if (!card) {
                 if (typeof args.to === "number" || args.to === "discard" || args.to === "active" || args.to === "bench") {
                     card = new Card(this.context, args.mover);
+                    card.position = sourcePosition;
+                    if (!this.context.stage.isMe(args.owner)) {
+                        card.perspective = Perspective.Opposing;
+                    }
+                    card.render();
+                } else if (this.context.stage.isMe(args.owner) && args.to === "hand" && (args.from === "deck" || args.from === "prizes")) {
+                    card = new StageObject(this.context.stage, "facedown");
+                    card.element.addClass("card-draw");
+                    card.element.addClass("card-draw-down");
+                    card.element.css({
+                        width: `${CARD_SIZE.x}px`,
+                        height: `${CARD_SIZE.y}px`
+                    });
+                    let faceup = false;
+                    card.element.on("animationend", function() {
+                        if (!faceup) {
+                            card.element.removeClass("card-draw-down");
+                            card.element.addClass("card-draw-up");
+                            card.element.css("background-image", `url("/card-images/${args.mover.graphicPath}")`);
+                            faceup = true;
+                        }
+                    });
+                    card.position = sourcePosition;
+                    card.render();
+                    card.element.animate({
+                        left: `${STAGE_SIZE.x / 2}px`,
+                        top: `${STAGE_SIZE.y * 2 / 3}px`
+                    }, 200).delay(600);
                 } else {
                     card = new StageObject(this.context.stage, "facedown");
                     card.element.css({
                         width: `${CARD_SIZE.x}px`,
                         height: `${CARD_SIZE.y}px`
                     });
+                    card.position = sourcePosition;
+                    if (!this.context.stage.isMe(args.owner)) {
+                        card.perspective = Perspective.Opposing;
+                    }
+                    card.render();
                 }
-                card.position = sourcePosition;
-                if (!this.context.stage.isMe(args.owner)) {
-                    card.perspective = Perspective.Opposing;
-                }
-                card.render();
             }
 
             const stage = this.context.stage;
@@ -88,6 +116,8 @@ export class EventHandler_CardMove extends EventHandler {
                 card.perspective = attachedFromCard.perspective;
                 card.render();
             }
+
+            card.persistent = true;
 
             const player = stage.getPlayer(args.owner);
             if (player) {
@@ -113,9 +143,11 @@ export class EventHandler_CardMove extends EventHandler {
                 } else if (args.from === "deck") {
                     player.deck--;
                 }
+
+                stage.render();
             }
 
-            card.element.css("z-index", 1000);
+            card.element.css("z-index", 100000);
             card.element.animate({
                 left: `${targetPosition.x}px`,
                 top: `${targetPosition.y}px`

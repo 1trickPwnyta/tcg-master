@@ -7,9 +7,11 @@ export class EventHandler_CoinFlip extends EventHandler {
     public onEvent(args: { results: boolean[] }, callback: () => void) {
         const positions = this.calculatePositions(args.results.length, 50 * Math.min(args.results.length, 10));
         for (let i = 0; i < positions.length; i++) {
-            this.flip(STAGE_SIZE.half().translate(positions[i].x, positions[i].y), args.results[i]);
+            setTimeout(() => {
+                this.flip(STAGE_SIZE.half().translate(positions[i].x, positions[i].y), args.results[i]);
+            }, 100 * i);
         }
-        setTimeout(callback, 1700);
+        setTimeout(callback, 1700 + (positions.length - 1) * 100);
     }
 
     private flip(position: Vector, result: boolean) {

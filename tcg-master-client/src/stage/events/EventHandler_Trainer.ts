@@ -28,7 +28,10 @@ export class EventHandler_Trainer extends EventHandler {
         }, 200, function() {
             stage.centerCard = args.trainer;
             stage.render();
-            setTimeout(callback, 1000);
+            setTimeout(() => {
+                callback();
+                stage.render();
+            }, 1000);
         });
     }
 };
