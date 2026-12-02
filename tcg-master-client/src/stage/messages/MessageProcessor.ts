@@ -24,13 +24,10 @@ export abstract class MessageProcessor {
 
     public processMessage(message: GameMessage, callback: () => void) {
         this._processMessage(message, callback);
-        while (this.ephemeralPostProcessors.length) {
-            const processor = this.ephemeralPostProcessors.pop()!;
+        for (const processor of [ ...this.ephemeralPostProcessors, ...this.postProcessors ]) {
             processor.onProcessed(message);
         }
-        for (const processor of this.postProcessors) {
-            processor.onProcessed(message);
-        }
+        this.clearPostProcessors();
     }
 
     protected abstract _processMessage(message: GameMessage, callback: () => void): void;
@@ -40,6 +37,13 @@ export abstract class MessageProcessor {
             this.ephemeralPostProcessors.push(postProcessor);
         } else {
             this.postProcessors.push(postProcessor);
+        }
+    }
+
+    public clearPostProcessors(ephemeralOnly: boolean = true) {
+        this.ephemeralPostProcessors.length = 0;
+        if (!ephemeralOnly) {
+            this.postProcessors.length = 0;
         }
     }
 };

@@ -43,7 +43,7 @@ export class PokemonCard extends Card {
             this.damageCounters.perspective = this.perspective;
             this.damageCounters.element.text(this.damage.toString());
             this.damageCounters.element.css({ visibility: "visible" });
-            this.damageCounters.draw();
+            this.damageCounters.render();
         } else {
             this.damageCounters.element.css({ visibility: "hidden" });
         }

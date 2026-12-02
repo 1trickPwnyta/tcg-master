@@ -15,6 +15,10 @@ export class MessageProcessor_Prompt extends MessageProcessor {
         this.context.stage.context.state.choices = prompt.choices.map(c => new Choice(this.context.stage.context, c));
         
         $("#prompt").html(text);
+        $("#choices").html(this.context.stage.context.state.choices.map(c => `[${c.option}] ` + UI.detokenize(c.parts)).join("<br />"));
+        const log = $("#console");
+        log.scrollTop(log[0].scrollHeight);
+
         $("#instruction").html(`<span>${text}</span>`);
 
         const nonTargetChoices = this.context.stage.context.state.choices.filter(c =>
@@ -33,7 +37,7 @@ export class MessageProcessor_Prompt extends MessageProcessor {
             if (menuChoices.length) {
                 const choose = $("<button>").text("Choose...");
                 const openMenu = () => {
-                    const menu = new FloatMenu(this.context.stage.context, nonTargetChoices.map(c => FloatMenuOption.fromText(UI.detokenize(c.parts), () => {
+                    const menu = new FloatMenu(this.context.stage.context, nonTargetChoices.map(c => FloatMenuOption.fromHtml(UI.detokenize(c.parts), () => {
                         c.select();
                     })), false);
                     let x = choose[0].getBoundingClientRect().right;
@@ -56,8 +60,6 @@ export class MessageProcessor_Prompt extends MessageProcessor {
             });
             $("#instruction").append(cancel);
         }
-        
-        $("#choices").html(this.context.stage.context.state.choices.map(c => `[${c.option}] ` + UI.detokenize(c.parts)).join("<br />"));
 
         callback();
     }

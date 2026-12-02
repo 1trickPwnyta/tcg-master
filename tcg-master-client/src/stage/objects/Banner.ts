@@ -14,8 +14,8 @@ export class Banner extends StageObject {
         this.position = STAGE_SIZE.half();
     }
 
-    public override draw() {
-        super.draw();
+    public override render() {
+        super.render();
         const This = this;
         this.element.fadeTo(500, 1, function() {
             setTimeout(() => {

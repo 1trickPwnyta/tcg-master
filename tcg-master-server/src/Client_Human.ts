@@ -1,5 +1,5 @@
 import { Socket } from "socket.io";
-import { Client, ClientEvent } from "./Client.js";
+import { Client, ClientEvent, ClientEventType } from "./Client.js";
 import { CommandContext } from "./commands/CommandContext.js";
 import { Command, CommandNotFoundError } from "./commands/Command.js";
 import { Player } from "./game/state/Player.js";

@@ -12,6 +12,8 @@ import { MessageProcessor_Prompt } from "./stage/messages/MessageProcessor_Promp
 import { MessageProcessor_Wait } from "./stage/messages/MessageProcessor_Wait";
 import { MessageProcessor_Sync } from "./stage/messages/MessageProcessor_Sync";
 import { MessageProcessor_NewGame } from "./stage/messages/MessageProcessor_NewGame";
+import { MessageProcessor_Error } from "./stage/messages/MessageProcessor_Error";
+import { MessageProcessor_GameOver } from "./stage/messages/MessageProcessor_GameOver";
 
 export class Choice {
     private readonly context: GameContext;
@@ -105,7 +107,7 @@ export class Gameplay implements IMessageConsumer {
     private syncInterval: any;
     private dirty: boolean = false;
     private readonly promptProcessor: MessageProcessor_Prompt;
-    private readonly errorProcessor: MessageProcessor_Message;
+    private readonly errorProcessor: MessageProcessor_Error;
 
     public get busy(): boolean {
         return this._processing > 0;
@@ -119,8 +121,10 @@ export class Gameplay implements IMessageConsumer {
         const context = { game: this, ui: this.ui, stage: this.stage };
         this.events = new MessageQueue(this, this.socket);
         this.promptProcessor = new MessageProcessor_Prompt(context);
-        this.errorProcessor = new MessageProcessor_Message(context);
+        this.errorProcessor = new MessageProcessor_Error(context);
         this.addPromptPostProcessor(this.stage, false);
+        const waitProcessor = new MessageProcessor_Wait(context);
+        waitProcessor.addPostProcessor(this.stage, false);
 
         this.messageProcessors = new Map<string, MessageProcessor>();
         this.messageProcessors.set("MSG", new MessageProcessor_Message(context));
@@ -129,10 +133,11 @@ export class Gameplay implements IMessageConsumer {
         this.messageProcessors.set("SHOW", new MessageProcessor_Showcase(context));
         this.messageProcessors.set("VIEW", this.messageProcessors.get("SHOW")!);
         this.messageProcessors.set("ASK", this.promptProcessor);
-        this.messageProcessors.set("WAIT", new MessageProcessor_Wait(context));
+        this.messageProcessors.set("WAIT", waitProcessor);
         this.messageProcessors.set("SYNC", new MessageProcessor_Sync(context));
         this.messageProcessors.set("ERR", this.errorProcessor);
         this.messageProcessors.set("NEW", new MessageProcessor_NewGame(context));
+        this.messageProcessors.set("END", new MessageProcessor_GameOver(context));
     }
 
     private start() {
@@ -179,6 +184,10 @@ export class Gameplay implements IMessageConsumer {
 
         if (this.busy && !message.urgent) {
             return;
+        }
+
+        if (message.code !== "ERR") {
+            this.errorProcessor.clearPostProcessors();
         }
 
         const processor = this.messageProcessors.get(message.code);

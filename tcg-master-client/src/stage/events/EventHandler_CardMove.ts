@@ -78,7 +78,7 @@ export class EventHandler_CardMove extends EventHandler {
                 if (!this.context.stage.isMe(args.owner)) {
                     card.perspective = Perspective.Opposing;
                 }
-                card.draw();
+                card.render();
             }
 
             const stage = this.context.stage;
@@ -86,7 +86,7 @@ export class EventHandler_CardMove extends EventHandler {
                 stage.element.append(card.element);
                 card.position = attachedFromCard.position;
                 card.perspective = attachedFromCard.perspective;
-                card.draw();
+                card.render();
             }
 
             const player = stage.getPlayer(args.owner);

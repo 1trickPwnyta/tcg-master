@@ -24,12 +24,12 @@ export class EventHandler_CoinFlip extends EventHandler {
             front = !front;
             coin.element.css("background-image", `url("/coin-images/${front ? "front" : "back"}.png")`);
         });
-        coin.draw();
+        coin.render();
 
         const shadow = new StageObject(this.context.stage, "coin-shadow");
         shadow.position = coin.position;
         shadow.element.css("z-index", 999);
-        shadow.draw();
+        shadow.render();
 
         setTimeout(() => {
             flipping = false;

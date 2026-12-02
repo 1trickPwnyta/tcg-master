@@ -1,4 +1,4 @@
-import { type Choice, type GameContext } from "../../gameplay";
+import { type GameContext } from "../../gameplay";
 import type { Card } from "../objects/Card";
 import { FloatMenu, FloatMenuOption } from "./FloatMenu";
 
@@ -12,9 +12,8 @@ export class BenchMenu extends FloatMenu {
             options.push(FloatMenuOption.fromText(`Retreat ${active.name} ${active.retreatCost ? "(" + Array.from({ length: active.retreatCost }, () => "⚪").join("") + ")" : ""} and switch in ${benchedCard.name}`, () => {
                 retreatChoice.select();
                 context.game.addPromptPostProcessor({
-                    once: true,
-                    onPrompt: (choices: Choice[]) => {
-                        const choice = choices.find(c => c.target === benchedCard.id);
+                    onProcessed: () => {
+                        const choice = context.state.choices!.find(c => c.target === benchedCard.id);
                         choice?.select();
                     }
                 });

@@ -37,7 +37,6 @@
 #stage .card.selectable {
     box-shadow: 0 0 10px white;
     cursor: pointer;
-    transition: box-shadow 0.1s;
 }
 
 #stage .card.selectable:hover {

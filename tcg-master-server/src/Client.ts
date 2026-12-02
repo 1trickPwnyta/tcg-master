@@ -12,6 +12,7 @@ export enum ClientEventType {
     ,Damage = "damage"
     ,CoinFlip = "coin"
     ,Trainer = "trainer"
+    ,Error = "error"
 };
 
 export type ClientEvent = {

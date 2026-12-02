@@ -29,18 +29,18 @@ export class PokemonCard extends Card {
             this.attachments[i].position = new Vector(CARD_SIZE.x / 2, CARD_SIZE.y / 2 - CARD_OFFSET * (i + 1));
             this.attachments[i].perspective = this.perspective;
             this.attachments[i].element.css({ zIndex: CARD_ZINDEX - 1 - i });
-            this.attachments[i].draw();
+            this.attachments[i].render();
         }
     }
 
-    public override draw() {
-        super.draw();
+    public override render() {
+        super.render();
         if (this.damage) {
             this.damageCounters.position = this.position.translate(CARD_SIZE.x / 2, -(CARD_SIZE.y / 4));
             this.damageCounters.perspective = this.perspective;
             this.damageCounters.element.text(this.damage.toString());
             this.damageCounters.element.css({ visibility: "visible" });
-            this.damageCounters.draw();
+            this.damageCounters.render();
         } else {
             this.damageCounters.element.css({ visibility: "hidden" });
         }

@@ -20,7 +20,7 @@ export class EventHandler_Trainer extends EventHandler {
             card.perspective = Perspective.Opposing;
         }
         card.element.css("z-index", 500);
-        card.draw();
+        card.render();
         const stage = this.context.stage;
         card.element.animate({
             left: `${STAGE_SIZE.half().x}px`,

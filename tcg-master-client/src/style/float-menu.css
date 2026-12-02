@@ -8,6 +8,7 @@
     color: #dedede;
     opacity: 0;
     scale: 0;
+    overflow: scroll;
 }
 
 .float-menu hr {
@@ -36,7 +37,7 @@
 }
 
 .float-menu .attack-panel .attack-cost {
-    min-width: 20%;
+    width: 20%;
     display: inline-flex;
     justify-content: center;
     align-items: center;

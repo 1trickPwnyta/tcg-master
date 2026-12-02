@@ -25,7 +25,7 @@ export class StageObject {
         return this.perspective === Perspective.Favoring ? position : position.invert();
     }
 
-    public draw() {
+    public render() {
         const position = this.perspective === Perspective.Favoring ? this.position : this.position.invert();
         const scale = this.perspective === Perspective.Favoring || this.neverFlip ? 1 : -1;
         this.element.css({

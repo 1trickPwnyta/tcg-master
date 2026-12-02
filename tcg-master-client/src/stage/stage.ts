@@ -178,7 +178,7 @@ export class Stage implements IMessagePostProcessor {
             const card = new Card(this.context, this.centerCard);
             card.position = STAGE_SIZE.half();
             card.perspective = this.isMe(this.centerCard.owner_id) ? Perspective.Favoring : Perspective.Opposing;
-            card.draw();
+            card.render();
         }
 
         this.highlightTargets();
@@ -189,7 +189,7 @@ export class Stage implements IMessagePostProcessor {
             const card = new PokemonCard(this.context, player.active);
             card.position = ACTIVE_POSITION;
             card.perspective = perspective;
-            card.draw();
+            card.render();
         }
 
         let benchPosition = BENCH_POSITION.translate(-(player.bench.length - 1) * BENCH_OFFSET / 2, 0);
@@ -197,7 +197,7 @@ export class Stage implements IMessagePostProcessor {
             const card = new PokemonCard(this.context, player.bench[i]);
             card.position = benchPosition;
             card.perspective = perspective;
-            card.draw();
+            card.render();
             benchPosition = benchPosition.translate(BENCH_OFFSET, 0);
         }
 
@@ -210,14 +210,14 @@ export class Stage implements IMessagePostProcessor {
             });
             deck.position = DECK_POSITION;
             deck.perspective = perspective;
-            deck.draw();
+            deck.render();
 
             const deckCount = new StageObject(this, "card-count");
             deckCount.element.text(`x${player.deck}`);
             deckCount.position = DECK_POSITION.translate(CARD_SIZE.x * 3 / 8, CARD_SIZE.y * 3 / 8);
             deckCount.perspective = perspective;
             deckCount.neverFlip = true;
-            deckCount.draw();
+            deckCount.render();
         }
 
         if (player.discard.length) {
@@ -227,14 +227,14 @@ export class Stage implements IMessagePostProcessor {
             });
             card.position = DISCARD_POSITION;
             card.perspective = perspective;
-            card.draw();
+            card.render();
 
             const discardCount = new StageObject(this, "card-count");
             discardCount.element.text(`x${player.discard.length}`);
             discardCount.position = DISCARD_POSITION.translate(CARD_SIZE.x * 3 / 8, CARD_SIZE.y * 3 / 8);
             discardCount.perspective = perspective;
             discardCount.neverFlip = true;
-            discardCount.draw();
+            discardCount.render();
         }
 
         if (player.prizes) {
@@ -247,7 +247,7 @@ export class Stage implements IMessagePostProcessor {
                 });
                 prize.position = PRIZE_POSITION.translate(prizePositions[i].x, prizePositions[i].y);
                 prize.perspective = perspective;
-                prize.draw();
+                prize.render();
             }
         }
 
@@ -262,7 +262,7 @@ export class Stage implements IMessagePostProcessor {
             }
 
             const rect = this.hand[0].getBoundingClientRect();
-            const cardWidth = rect.height * 0.8 / 1.5 / rect.width;
+            const cardWidth = rect.height * 0.8 / 1.375 / rect.width;
             const handSeparation = hand.length > 1 ? Math.min((96 - cardWidth * 100) / (hand.length - 1), 13) : 0;
             for (let i = 0; i < hand.length; i++) {
                 const card = hand[i];
