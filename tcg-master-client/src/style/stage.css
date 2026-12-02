@@ -6,6 +6,27 @@
     position: relative;
 }
 
+#stage .hand {
+    color: #dedede;
+    width: 2.5lh;
+    height: 1lh;
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    display: flex;
+    justify-content: center;
+}
+
+#stage .hand div {
+    mask-image: url("/icons/hand-back-left.png");
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    background-color: #dedede;
+    width: 50%;
+    height: 100%;
+    display: inline-block;
+}
+
 #stage .object {
     position: absolute;
     translate: -50% -50%;

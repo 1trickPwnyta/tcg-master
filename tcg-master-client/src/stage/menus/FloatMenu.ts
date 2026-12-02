@@ -52,7 +52,7 @@ export class FloatMenu {
     public readonly element: JQuery<HTMLElement>;
     private readonly cancelOnClickOutside: boolean;
 
-    public constructor(context: GameContext, options: FloatMenuOption[], cancelOnClickOutside: boolean = true) {
+    public constructor(context: GameContext, options: FloatMenuOption[], cancelOnClickOutside: boolean = false) {
         this.context = context;
         this.options = options;
         for (const option of this.options) {

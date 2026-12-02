@@ -154,6 +154,16 @@ export class Stage implements IMessagePostProcessor {
         this.cards.splice(this.cards.findIndex(c => c.id === card.id), 1);
     }
 
+    public incrementHand() {
+        const hand = ++(this.context.state.players.opponent.hand as number);
+        $("#stage .hand span").text(hand);
+    }
+
+    public decrementHand() {
+        const hand = --(this.context.state.players.opponent.hand as number);
+        $("#stage .hand span").text(hand);
+    }
+
     public handleEvent(event: StageEvent, callback: () => void) {
         const handler = this.handlers.get(event.type);
         if (handler) {
@@ -305,6 +315,8 @@ export class Stage implements IMessagePostProcessor {
                 }
                 shell.css("left", `${2 + i * handSeparation}%`);
             }
+        } else {
+            $("#stage .hand span").text(player.hand);
         }
     }
 

@@ -6,7 +6,7 @@ import { UI } from "./ui.ts";
 import { Storage } from "./storage.ts";
 import { Gameplay } from "./gameplay.ts";
 
-$("#stage").on("click", function(event) {
+$(document).on("click", function(event) {
     Gameplay.instance?.onAnywhereClick(event);
 });
 

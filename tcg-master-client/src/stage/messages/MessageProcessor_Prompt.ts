@@ -39,7 +39,7 @@ export class MessageProcessor_Prompt extends MessageProcessor {
                 const openMenu = () => {
                     const menu = new FloatMenu(this.context.stage.context, nonTargetChoices.map(c => FloatMenuOption.fromHtml(UI.detokenize(c.parts), () => {
                         c.select();
-                    })), false);
+                    })));
                     let x = choose[0].getBoundingClientRect().right;
                     const rect = this.context.stage.element[0].getBoundingClientRect();
                     x = Math.min(rect.right, x);
