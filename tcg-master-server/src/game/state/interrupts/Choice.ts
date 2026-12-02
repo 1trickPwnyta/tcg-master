@@ -14,14 +14,20 @@ export enum TargetType {
     ,AttackName = "attack_name"
 };
 
+export enum ChoiceMode {
+    Menu = "menu",
+    Button = "button",
+    None = "none"
+};
+
 @Serializable()
 export class Choice {
     public static fromInt(int: number, id?: number | string): Choice {
         return new Choice({ id: id ?? int, targetName: [ { name: int.toString() } ] });
     }
 
-    public static fromText(text: string, id?: number | string, type?: TargetType): Choice {
-        return new Choice({ id: id ?? text, targetType: type, targetName: [ { name: text } ] });
+    public static fromText(text: string, id?: number | string): Choice {
+        return new Choice({ id: id ?? text, targetName: [ { name: text } ] });
     }
 
     public static get Yes(): Choice {
@@ -33,16 +39,22 @@ export class Choice {
     }
 
     @Serialize()
+    public label?: string;
+
+    @Serialize()
     public readonly parts: any[];
 
     @Serialize()
     public readonly id: number | string;
 
     @Serialize()
-    public readonly targetType?: string;
+    public targetType?: string;
 
     @Serialize()
     public resolution?: InterruptResolution;
+
+    @Serialize()
+    public mode: ChoiceMode = ChoiceMode.Menu;
 
     @Serialize()
     public args?: number[];
@@ -66,6 +78,21 @@ export class Choice {
     public withResolution(resolution: InterruptResolution, ...args: number[]) {
         this.resolution = resolution;
         this.args = args;
+        return this;
+    }
+
+    public withLabel(label: string): Choice {
+        this.label = label;
+        return this;
+    }
+
+    public withType(type: TargetType): Choice {
+        this.targetType = type;
+        return this;
+    }
+
+    public withMode(mode: ChoiceMode): Choice {
+        this.mode = mode;
         return this;
     }
 

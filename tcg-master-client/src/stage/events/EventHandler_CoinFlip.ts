@@ -1,6 +1,6 @@
 import { Vector } from "../math";
-import { StageObject } from "../object";
-import { STAGE_SIZE } from "../stage";
+import { StageObject } from "../objects/StageObject";
+import { STAGE_SIZE } from "../Stage";
 import { EventHandler } from "./EventHandler";
 
 export class EventHandler_CoinFlip extends EventHandler {
@@ -13,7 +13,7 @@ export class EventHandler_CoinFlip extends EventHandler {
     }
 
     private flip(position: Vector, result: boolean) {
-        const coin = new StageObject(this.stage, "coin");
+        const coin = new StageObject(this.context.stage, "coin");
         coin.persistent = true;
         coin.element.addClass("coin-flip");
         coin.position = position;
@@ -26,7 +26,7 @@ export class EventHandler_CoinFlip extends EventHandler {
         });
         coin.draw();
 
-        const shadow = new StageObject(this.stage, "coin-shadow");
+        const shadow = new StageObject(this.context.stage, "coin-shadow");
         shadow.position = coin.position;
         shadow.element.css("z-index", 999);
         shadow.draw();

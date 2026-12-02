@@ -1,3 +1,5 @@
+import type { Choice } from "../gameplay";
+
 export type CardState = {
     id: number;
     owner_id: number;
@@ -24,6 +26,9 @@ export type Player = {
 };
 
 export type State = {
-    self: Player;
-    opponent: Player;
+    players: {
+        self: Player;
+        opponent: Player;
+    };
+    choices?: Choice[];
 };

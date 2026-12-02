@@ -1,16 +1,16 @@
 import $ from "jquery";
 import type { CardState } from "../state";
 import { EventHandler } from "./EventHandler";
-import { Card } from "../cards";
 import { Vector } from "../math";
-import { STAGE_SIZE, HAND_POSITION, Perspective } from "../stage";
+import { STAGE_SIZE, HAND_POSITION, Perspective } from "../Stage";
+import { Card } from "../objects/Card";
 
 export class EventHandler_Trainer extends EventHandler {
     public onEvent(args: { owner: number, trainer: CardState }, callback: () => void) {
-        const trainerCardFromHand = this.stage.hand.children().filter(function() {
+        const trainerCardFromHand = this.context.stage.hand.children().filter(function() {
             return $(this).prop("card_id") === args.trainer.id;
         });
-        const card = new Card(this.stage, args.trainer);
+        const card = new Card(this.context, args.trainer);
         if (trainerCardFromHand.length) {
             const rect = trainerCardFromHand.parent()[0].getBoundingClientRect();
             card.position = new Vector(parseInt(trainerCardFromHand.css("left")) / rect.width * STAGE_SIZE.x, HAND_POSITION.y);
@@ -21,13 +21,13 @@ export class EventHandler_Trainer extends EventHandler {
         }
         card.element.css("z-index", 500);
         card.draw();
-        const stage = this.stage;
+        const stage = this.context.stage;
         card.element.animate({
             left: `${STAGE_SIZE.half().x}px`,
             top: `${STAGE_SIZE.half().y}px`
         }, 200, function() {
             stage.centerCard = args.trainer;
-            stage.draw();
+            stage.render();
             setTimeout(callback, 1000);
         });
     }

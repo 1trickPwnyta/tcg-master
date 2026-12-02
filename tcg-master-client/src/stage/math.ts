@@ -1,4 +1,4 @@
-import { STAGE_SIZE } from "./stage";
+import { STAGE_SIZE } from "./Stage";
 
 export class Vector {
     public x: number;

@@ -35,7 +35,7 @@ export abstract class Client {
 
     public abstract sendEvent(event: ClientEvent): void;
 
-    public abstract sendInfo(...parts: any[]): void;
+    public abstract sendInfo(id: number, ...parts: any[]): void;
 
     public abstract sync(): void;
 

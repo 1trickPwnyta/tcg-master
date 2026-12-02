@@ -2,7 +2,7 @@ import { InterruptResolution } from "../state/interrupts/InterruptResolution.js"
 import { Interrupt, InterruptAsync, InterruptSync } from "../state/interrupts/Interrupt.js";
 import { Turn } from "../state/Turn.js";
 import { SubEngine } from "./SubEngine.js";
-import { Choice, TargetType } from "../state/interrupts/Choice.js";
+import { Choice, ChoiceMode, TargetType } from "../state/interrupts/Choice.js";
 import { EnergyCard } from "../state/EnergyCard.js";
 import { PokemonCardWrapper } from "../state/PokemonCardWrapper.js";
 import { MenuOption } from "../state/interrupts/MenuOption.js";
@@ -17,20 +17,20 @@ export class TurnEngine extends SubEngine {
         const player = this.engine.game.getPlayer(this.turn.player);
 
         const choices = [
-            Choice.fromText(MenuOption.PlayCard, undefined, TargetType.PlayCard).withResolution(InterruptResolution.PlayCard),
-            Choice.fromText(MenuOption.Attack, undefined, TargetType.Attack).withResolution(InterruptResolution.Attack),
-            Choice.fromText(MenuOption.Retreat, undefined, TargetType.Retreat).withResolution(InterruptResolution.Retreat).withAiScoreOffset(-50)
+            Choice.fromText(MenuOption.PlayCard).withResolution(InterruptResolution.PlayCard).withType(TargetType.PlayCard).withMode(ChoiceMode.None),
+            Choice.fromText(MenuOption.Attack).withResolution(InterruptResolution.Attack).withType(TargetType.Attack).withMode(ChoiceMode.None),
+            Choice.fromText(MenuOption.Retreat).withResolution(InterruptResolution.Retreat).withType(TargetType.Retreat).withMode(ChoiceMode.None).withAiScoreOffset(-50)
         ];
 
         if (player.pokemonInPlay.some(p => p.def.power?.workers.length)) {
-            choices.push(Choice.fromText(MenuOption.PokemonPower).withResolution(InterruptResolution.UsePokemonPower));
+            choices.push(Choice.fromText(MenuOption.PokemonPower).withResolution(InterruptResolution.UsePokemonPower).withMode(ChoiceMode.None));
         }
 
         if (player.pokemonInPlay.some(p => p instanceof PokemonCardWrapper)) {
-            choices.push(Choice.fromText(MenuOption.DiscardTrainerPokemon).withResolution(InterruptResolution.DiscardWrapper));
+            choices.push(Choice.fromText(MenuOption.DiscardTrainerPokemon).withResolution(InterruptResolution.DiscardWrapper).withMode(ChoiceMode.None));
         }
 
-        return [ ...choices, Choice.fromText(MenuOption.EndTurn).withResolution(InterruptResolution.EndTurn).withPriority(-1000) ];
+        return [ ...choices, Choice.fromText(MenuOption.EndTurn).withResolution(InterruptResolution.EndTurn).withLabel("End turn").withMode(ChoiceMode.Button).withPriority(-1000) ];
     }
 
     public begin(player_id: number) {

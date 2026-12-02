@@ -1,31 +1,28 @@
-import { Gameplay, type Choice } from "../../gameplay";
-import type { Card } from "../cards";
-import type { Stage } from "../stage";
+import { type Choice, type GameContext } from "../../gameplay";
+import type { Card } from "../objects/Card";
 import { FloatMenu, FloatMenuOption } from "./FloatMenu";
 
 export class BenchMenu extends FloatMenu {
-    public constructor(stage: Stage, benchedCard: Card) {
+    public constructor(context: GameContext, benchedCard: Card) {
         let options: FloatMenuOption[] = [];
 
-        const retreatChoice = Gameplay.instance.choices?.find(c => c.type === "retreat");
+        const retreatChoice = context.state.choices?.find(c => c.type === "retreat");
         if (retreatChoice) {
-            const active = stage.state!.self.active!;
+            const active = context.state.players.self.active!;
             options.push(FloatMenuOption.fromText(`Retreat ${active.name} ${active.retreatCost ? "(" + Array.from({ length: active.retreatCost }, () => "⚪").join("") + ")" : ""} and switch in ${benchedCard.name}`, () => {
-                Gameplay.instance.send(`select ${retreatChoice.option}`);
-                Gameplay.instance.addPromptListener({
+                retreatChoice.select();
+                context.game.addPromptPostProcessor({
                     once: true,
                     onPrompt: (choices: Choice[]) => {
                         const choice = choices.find(c => c.target === benchedCard.id);
-                        if (choice) {
-                            Gameplay.instance.send(`select ${choice.option}`);
-                        }
+                        choice?.select();
                     }
                 });
             }));
         }
 
-        options.push(FloatMenuOption.Cancel);
+        options.push(FloatMenuOption.cancel(context));
 
-        super(stage, options);
+        super(context, options);
     }
 };

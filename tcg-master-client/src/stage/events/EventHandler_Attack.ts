@@ -1,10 +1,10 @@
 import { Vector } from "../math";
-import { CARD_SIZE } from "../stage";
+import { CARD_SIZE } from "../Stage";
 import { EventHandler } from "./EventHandler";
 
 export class EventHandler_Attack extends EventHandler {
-    public onEvent(args: {  attacker: number }, callback: () => void) {
-        const attacker = this.stage.getCard(args.attacker);
+    public onEvent(args: { attacker: number }, callback: () => void) {
+        const attacker = this.context.stage.getCard(args.attacker);
         if (attacker) {
             const position = attacker.actualPosition;
             attacker.element.animate({

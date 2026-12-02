@@ -1,6 +1,6 @@
 import $ from "jquery";
-import { Vector } from "./math";
-import { Perspective, Stage } from "./stage";
+import { Vector } from "../math";
+import { Perspective, Stage } from "../Stage";
 
 export class StageObject {
     public readonly stage: Stage;

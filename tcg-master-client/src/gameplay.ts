@@ -1,112 +1,71 @@
 import $ from "jquery";
-import { EventQueue, type GameEvent, type IEventConsumer } from "./events";
-import { io, Socket } from "socket.io-client";
-import { UI } from "./ui";
-import { PvP } from "./pvp";
-import config from "../config.json" with { type: "json" };
-import { Storage } from "./storage";
-import { Stage, STAGE_SIZE, type StageEvent } from "./stage/stage";
+import { MessageQueue, type GameMessage, type IMessageConsumer } from "./stage/messages/MessageQueue";
+import { Socket } from "socket.io-client";
+import { Stage } from "./stage/Stage";
 import type { State } from "./stage/state";
-import { FloatMenu, FloatMenuOption } from "./stage/menus/FloatMenu";
-import { Vector } from "./stage/math";
+import { UI } from "./ui";
+import { MessageProcessor, type IMessagePostProcessor } from "./stage/messages/MessageProcessor";
+import { MessageProcessor_Message } from "./stage/messages/MessageProcessor_Message";
+import { MessageProcessor_Event } from "./stage/messages/MessageProcessor_Event";
+import { MessageProcessor_Showcase } from "./stage/messages/MessageProcessor_Showcase";
+import { MessageProcessor_Prompt } from "./stage/messages/MessageProcessor_Prompt";
+import { MessageProcessor_Wait } from "./stage/messages/MessageProcessor_Wait";
+import { MessageProcessor_Sync } from "./stage/messages/MessageProcessor_Sync";
+import { MessageProcessor_NewGame } from "./stage/messages/MessageProcessor_NewGame";
 
-export type Choice = {
-    option: string;
-    target: string | number | null;
-    type?: string;
-    parts: any[];
-    data: any;
+export class Choice {
+    private readonly context: GameContext;
+    public readonly option: string;
+    public readonly target: string | number | null;
+    public readonly label?: string;
+    public readonly mode: "menu" | "button" | "none";
+    public readonly type?: string;
+    public readonly parts: any[];
+    public readonly data: any;
+
+    public constructor(context: GameContext, choice: any) {
+        this.context = context;
+        this.option = choice.option;
+        this.target = choice.target;
+        this.label = choice.label;
+        this.mode = choice.mode;
+        this.type = choice.type;
+        this.parts = choice.parts;
+        this.data = choice.data;
+    }
+
+    public select() {
+        if (this.context.state.choices?.some(c => c.type === this.type && c.option === this.option)) {
+            this.context.send(`select ${this.option}`);
+        }
+    }
 };
 
-export interface IPromptListener {
-    onPrompt(choices: Choice[]): void;
-    once: boolean;
-};
+export class GameContext {
+    public readonly game: Gameplay;
+    private readonly socket: Socket;
+    private _stage?: Stage;
+    private _state?: State;
 
-export interface IErrorListener {
-    onError(error: string): void;
-    once: boolean;
-}
-
-export class Gameplay implements IEventConsumer {
-    private static _instance?: Gameplay;
-
-    public static get instance(): Gameplay {
-        return Gameplay._instance!;
+    public get stage(): Stage {
+        return this._stage!;
     }
 
-    public static startVsCom() {
-        UI.switchToApp($("#gameplay"), () => {
-            const socket = io(config.server, {
-                timeout: 600000,
-                reconnection: true,
-                reconnectionAttempts: Infinity,
-                reconnectionDelay: 1000
-            });
-            socket.on("START", () => Gameplay.start(socket));
-            socket.emit("START", {
-                name: Storage.User!.name,
-                opponent: "com"
-            });
-        });
+    public set stage(stage: Stage) {
+        this._stage = stage;
     }
 
-    public static startVsHuman() {
-        UI.setWaitMessage("Searching for another player...");
-        UI.switchToApp($("#waiting"), () => PvP.match(socket => {
-            UI.switchToApp($("#gameplay"), () => Gameplay.start(socket));
-        }));
+    public get state(): State {
+        return this._state!;
     }
 
-    public static start(socket: Socket) {
-        Gameplay._instance = new Gameplay(socket);
-        Gameplay._instance.start();
-        $("#input")[0].focus();
-        socket.emit("JOIN");
+    public set state(state: State) {
+        this._state = state;
     }
 
-    private readonly socket;
-    private readonly events: EventQueue;
-    private _busy: boolean = false;
-    private lastLogEntry: number = -1;
-    private syncInterval: any;
-    private stage: Stage;
-    private dirty: boolean = false;
-    private _choices: Choice[] | null = null;
-    private promptListeners: IPromptListener[] = [];
-    private errorListeners: IErrorListener[] = [];
-
-    public get busy(): boolean {
-        return this._busy;
-    }
-
-    public get choices(): Choice[] | null {
-        if (this._choices) return [ ...this._choices ];
-        else return null;
-    }
-
-    private constructor(socket: Socket) {
+    public constructor(game: Gameplay, socket: Socket) {
+        this.game = game;
         this.socket = socket;
-        this.stage = new Stage();
-        this.addPromptListener(this.stage);
-        this.events = new EventQueue(this, this.socket);
-    }
-
-    public addPromptListener(listener: IPromptListener) {
-        this.promptListeners.push(listener);
-    }
-
-    public addErrorListener(listener: IErrorListener) {
-        this.errorListeners.push(listener);
-    }
-
-    private start() {
-        this.syncInterval = setInterval(() => {
-            if (this.dirty) {
-                this.socket.emit("SYNC");
-            }
-        }, 5000);
-        this.update();
     }
 
     public send(input: string) {
@@ -118,173 +77,110 @@ export class Gameplay implements IEventConsumer {
     }
 
     public sendCancel() {
-        const cancelChoice = this.choices?.find(c => c.type === "cancel");
-        if (cancelChoice) {
-            this.send(`select ${cancelChoice.option}`);
-        }
+        const cancelChoice = this.state.choices?.find(c => c.type === "cancel");
+        cancelChoice?.select();
+    }
+};
+
+export class Gameplay implements IMessageConsumer {
+    private static _instance?: Gameplay;
+
+    public static get instance(): Gameplay {
+        return Gameplay._instance!;
     }
 
-    public consumeEvent(event: GameEvent) {
-        this.dirty = true;
+    public static start(socket: Socket) {
+        Gameplay._instance = new Gameplay(socket);
+        Gameplay._instance.start();
+        $("#input")[0].focus();
+        socket.emit("JOIN");
+    }
 
-        if (this.busy && !event.urgent) {
-            return false;
-        }
+    private readonly socket;
+    private stage: Stage;
+    private readonly events: MessageQueue;
+    private readonly messageProcessors: Map<string, MessageProcessor>;
+    private readonly ui: UI;
+    private _busy: boolean = false;
+    private syncInterval: any;
+    private dirty: boolean = false;
+    private readonly promptProcessor: MessageProcessor_Prompt;
+    private readonly errorProcessor: MessageProcessor_Message;
 
-        switch (event.code) {
-            case "MSG":
-                if (event.payload.tokens.length) {
-                    this._busy = true;
-                    this.processMessage(event.payload);
-                } else {
-                    this.nextLine();
-                }
-                break;
-            case "EVENT":
-                this._busy = true;
-                this.processEvent(JSON.parse(event.payload) as StageEvent);
-                break;
-            case "INFO":this.processInfo(event.payload); break;
-            case "LOG": this.processMessage(event.payload); break;
-            case "SHOW": this.showcase(event.payload as string); break;
-            case "VIEW": this.showcase(event.payload as string); break;
-            case "ASK": this.processPrompt(event.payload); break;
-            case "WAIT": this.wait(); break;
-            case "SYNC": this.sync(JSON.parse(event.payload) as State); break;
-            case "ERR": this.processError(event.payload); break;
-            case "NEW": this.newGame(); break;
-            case "END": this.gameOver(); break;
-            default:
-                console.error(`Unsupported event code: ${event.code}`);
-                break;
-        }
+    public get busy(): boolean {
+        return this._busy;
+    }
 
-        if (!this._busy) {
-            this.update();
-        }
+    private constructor(socket: Socket) {
+        this.socket = socket;
+        this.stage = new Stage(new GameContext(this, this.socket));
+        this.ui = new UI();
+
+        const context = { game: this, ui: this.ui, stage: this.stage };
+        this.events = new MessageQueue(this, this.socket);
+        this.promptProcessor = new MessageProcessor_Prompt(context);
+        this.errorProcessor = new MessageProcessor_Message(context);
+        this.addPromptPostProcessor(this.stage, false);
+
+        this.messageProcessors = new Map<string, MessageProcessor>();
+        this.messageProcessors.set("MSG", new MessageProcessor_Message(context));
+        this.messageProcessors.set("INFO", this.messageProcessors.get("MSG")!);
+        this.messageProcessors.set("EVENT", new MessageProcessor_Event(context));
+        this.messageProcessors.set("SHOW", new MessageProcessor_Showcase(context));
+        this.messageProcessors.set("VIEW", this.messageProcessors.get("SHOW")!);
+        this.messageProcessors.set("ASK", this.promptProcessor);
+        this.messageProcessors.set("WAIT", new MessageProcessor_Wait(context));
+        this.messageProcessors.set("SYNC", new MessageProcessor_Sync(context));
+        this.messageProcessors.set("ERR", this.errorProcessor);
+        this.messageProcessors.set("NEW", new MessageProcessor_NewGame(context));
+    }
+
+    private start() {
+        this.syncInterval = setInterval(() => {
+            if (this.dirty) {
+                this.socket.emit("SYNC");
+            }
+        }, 5000);
+        this.update();
     }
 
     private update() {
         this._busy = false;
         const next = this.events.next();
         if (next) {
-            this.consumeEvent(next);
+            this.consumeMessage(next);
         }
     }
 
-    private sync(state: State) {
-        this.stage.update(state);
+    public addPromptPostProcessor(processor: IMessagePostProcessor, ephemeral: boolean = true) {
+        this.promptProcessor.addPostProcessor(processor, ephemeral);
+    }
+
+    public addErrorPostProcessor(processor: IMessagePostProcessor, ephemeral: boolean = true) {
+        this.errorProcessor.addPostProcessor(processor, ephemeral);
+    }
+
+    public clearDirty() {
         this.dirty = false;
     }
 
-    private detokenize(tokens: { name: string, type?: string }[]): string {
-        return tokens.map(t => {
-            if (t.type) {
-                return `<span class="token_${t.type}">${t.name}</span>`;
-            } else {
-                return t.name;
-            }
-        }).join(" ").replaceAll(/\s([\.!\?,;:'])/g, "$1");
-    }
-
-    private nextLine() {
-        const log = $("#console");
-        log.append("<br />");
-        log.scrollTop(log[0].scrollHeight);
-    }
-
-    private processEvent(event: StageEvent) {
-        this.stage.handleEvent(event, () => this.update());
-    }
-
-    private processMessage(entry: { id: number, tokens: { name: string, type?: string }[] }) {
-        if (entry.id < 0 || this.lastLogEntry < entry.id) {
-            const log = $("#console");
-            log.append(this.detokenize(entry.tokens));
-            this.nextLine();
-            if (entry.id >= 0) {
-                this.lastLogEntry = entry.id;
-            }
-        }
-        this.update();
-    }
-
-    private processInfo(tokens: { name: string, type?: string }[]) {
-        const log = $("#console");
-        log.append(this.detokenize(tokens));
-        this.nextLine();
-    }
-
-    private processError(tokens: { name: string, type?: string }[]) {
-        this.processInfo(tokens);
-        for (const listener of this.errorListeners) {
-            listener.onError(tokens.map(t => t.name).join(" "));
-        }
-        this.errorListeners = this.errorListeners.filter(l => !l.once);
-    }
-
-    private processPrompt(prompt: { text: any[], choices: Choice[] }) {
-        this._choices = prompt.choices;
-        const text = this.detokenize(prompt.text);
-        $("#prompt").html(text);
-
-        $("#instruction").html(`<span>${text}</span>`);
-        const nonTargetChoices = prompt.choices.filter(c => c.type !== "cancel" && (typeof c.target !== "number" || (!this.stage.getCard(c.target) && !this.stage.hand.children().filter(function() {
-            return $(this).prop("card_id") === c.target;
-        }).length)));
-        if (nonTargetChoices.length) {
-            const choose = $("<button>");
-            choose.text("Choose...");
-            const openMenu = () => {
-                const menu = new FloatMenu(this.stage, nonTargetChoices.map(c => FloatMenuOption.fromText(this.detokenize(c.parts), () => {
-                    this.send(`select ${c.option}`);
-                })), false);
-                let x = choose[0].getBoundingClientRect().right;
-                const rect = this.stage.element[0].getBoundingClientRect();
-                x = Math.min(rect.right, x);
-                x = Math.max(rect.left, x);
-                x = (x - rect.left) / rect.width * STAGE_SIZE.x;
-                menu.open(new Vector(x, STAGE_SIZE.y));
-            };
-            choose.on("click", openMenu);
-            $("#instruction").append(choose);
-            setTimeout(openMenu, 1); // Wait to ensure the button has been placed and we can calculate the position
-        }
-        const cancelChoice = prompt.choices.find(c => c.type === "cancel");
-        if (cancelChoice) {
-            const cancel = $("<button>");
-            cancel.text("Cancel");
-            cancel.on("click", () => {
-                this.sendCancel();
-            });
-            $("#instruction").append(cancel);
-        }
-
-        $("#choices").html(prompt.choices.map(c => `[${c.option}] ` + this.detokenize(c.parts)).join("<br />"));
-        for (const listener of this.promptListeners) {
-            listener.onPrompt(this._choices);
-        }
-        this.promptListeners = this.promptListeners.filter(l => !l.once);
-    }
-
-    private wait() {
-        this._choices = null;
-        $("#prompt").text("Please stand by...");
-        $("#instruction").text("Please stand by...");
-        $("#choices").html("");
-    }
-
-    private newGame() {
-        $("#console").empty();
-        $("#prompt").text("Setting up...");
-        $("#choices").html("");
-        $("#showcase").html("");
-    }
-
-    private gameOver() {
+    public clearSyncInterval() {
         clearInterval(this.syncInterval);
-        $("#prompt").text("Game over!");
-        $("#choices").html("");
+    }
+
+    public consumeMessage(message: GameMessage) {
+        this.dirty = true;
+
+        if (this.busy && !message.urgent) {
+            return false;
+        }
+
+        const processor = this.messageProcessors.get(message.code);
+        if (processor) {
+            this._busy = !processor.processMessage(message, () => this.update());
+        } else {
+            console.error(`Unsupported message code: ${message.code}`);
+        }
     }
 
     public showcase(path: string) {

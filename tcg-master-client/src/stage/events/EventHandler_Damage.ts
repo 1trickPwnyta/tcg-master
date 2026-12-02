@@ -1,13 +1,13 @@
 import "jquery.easing";
-import type { PokemonCard } from "../cards";
-import { StageObject } from "../object";
+import { StageObject } from "../objects/StageObject";
 import { EventHandler } from "./EventHandler";
-import { CARD_SIZE } from "../stage";
+import { CARD_SIZE } from "../Stage";
+import type { PokemonCard } from "../objects/PokemonCard";
 
 export class EventHandler_Damage extends EventHandler {
     public onEvent(args: { receiver: number, amount: number }, callback: () => void) {
-        const card = this.stage.getCard(args.receiver) as PokemonCard;
-        const effect = new StageObject(this.stage, "damage");
+        const card = this.context.stage.getCard(args.receiver) as PokemonCard;
+        const effect = new StageObject(this.context.stage, "damage");
         effect.persistent = true;
         effect.position = card.position;
         effect.perspective = card.perspective;
@@ -15,7 +15,7 @@ export class EventHandler_Damage extends EventHandler {
         effect.draw();
         effect.element.on("animationend", () => effect.remove());
         setTimeout(() => {
-            const number = new StageObject(this.stage, "damage-number");
+            const number = new StageObject(this.context.stage, "damage-number");
             number.persistent = true;
             number.element.text(args.amount.toString());
             number.position = card.position;

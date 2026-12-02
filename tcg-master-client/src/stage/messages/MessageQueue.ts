@@ -1,0 +1,46 @@
+import type { Socket } from "socket.io-client";
+
+const URGENT_MESSAGE_CODES = [ "WAIT", "INFO", "VIEW", "ERR", "NEW" ];
+
+export type GameMessage = {
+    code: string;
+    urgent: boolean;
+    payload: any;
+};
+
+export interface IMessageConsumer {
+    busy: boolean;
+    consumeMessage(message: GameMessage): void;
+}
+
+export class MessageQueue {
+    private readonly consumer: IMessageConsumer;
+    private queue: GameMessage[];
+
+    public constructor(consumer: IMessageConsumer, socket: Socket) {
+        this.consumer = consumer;
+        this.queue = [];
+        socket.onAny((code: string, payload: any) => this.notify_socketMessage(code, payload));
+    }
+
+    public next(): GameMessage | null {
+        if (this.queue.length) {
+            const next = this.queue.splice(0, 1)[0];
+            return next;
+        }
+
+        return null;
+    }
+
+    private notify_socketMessage(code: string, payload: any) {
+        const message = { code: code, urgent: URGENT_MESSAGE_CODES.includes(code), payload: payload };
+        if (message.code === "ASK" || message.code === "WAIT") {
+            this.queue = this.queue.filter(q => q.code !== "ASK");
+        }
+        if (!message.urgent && (this.queue.length || this.consumer.busy)) {
+            this.queue.push(message);
+        } else {
+            this.consumer.consumeMessage(message);
+        }
+    }
+};

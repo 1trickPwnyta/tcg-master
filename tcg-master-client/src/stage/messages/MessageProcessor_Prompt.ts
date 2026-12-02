@@ -1,0 +1,68 @@
+import $ from "jquery";
+import { Choice } from "../../gameplay";
+import { UI } from "../../ui";
+import { Vector } from "../math";
+import { FloatMenu, FloatMenuOption } from "../menus/FloatMenu";
+import { STAGE_SIZE } from "../Stage";
+import { MessageProcessor } from "./MessageProcessor";
+import type { GameMessage } from "./MessageQueue";
+
+export class MessageProcessor_Prompt extends MessageProcessor {
+    public _processMessage(message: GameMessage, callback: () => void): boolean {
+        const prompt = message.payload as { text: any[], choices: any[] };
+        const text = UI.detokenize(prompt.text);
+        
+        this.context.stage.context.state.choices = prompt.choices.map(c => new Choice(this.context.stage.context, c));
+        
+        $("#prompt").html(text);
+        $("#instruction").html(`<span>${text}</span>`);
+
+        const nonTargetChoices = this.context.stage.context.state.choices.filter(c =>
+            c.type !== "cancel" && (typeof c.target !== "number" || (!this.context.stage.getCard(c.target) && !this.context.stage.hand.children().filter(function() {
+                return $(this).prop("card_id") === c.target;
+        }).length)));
+
+        if (nonTargetChoices.length) {
+            const buttonChoices = nonTargetChoices.filter(c => c.mode === "button");
+            for (const choice of buttonChoices) {
+                const button = $("<button>").text(choice.label ?? UI.detokenize(choice.parts));
+                button.on("click", () => choice.select());
+                $("#instruction").append(button);
+            }
+
+            const menuChoices = nonTargetChoices.filter(c => c.mode === "menu");
+            if (menuChoices.length) {
+                const choose = $("<button>").text("Choose...");
+                const openMenu = () => {
+                    const menu = new FloatMenu(this.context.stage.context, nonTargetChoices.map(c => FloatMenuOption.fromText(UI.detokenize(c.parts), () => {
+                        c.select();
+                    })), false);
+                    let x = choose[0].getBoundingClientRect().right;
+                    const rect = this.context.stage.element[0].getBoundingClientRect();
+                    x = Math.min(rect.right, x);
+                    x = Math.max(rect.left, x);
+                    x = (x - rect.left) / rect.width * STAGE_SIZE.x;
+                    menu.open(new Vector(x, STAGE_SIZE.y));
+                };
+                choose.on("click", openMenu);
+                $("#instruction").append(choose);
+                setTimeout(openMenu, 1); // Wait to ensure the button has been placed and we can calculate the position
+            }
+        }
+
+        const cancelChoice = this.context.stage.context.state.choices.find(c => c.type === "cancel");
+        if (cancelChoice) {
+            const cancel = $("<button>");
+            cancel.text("Cancel");
+            cancel.on("click", () => {
+                this.context.stage.context.sendCancel();
+            });
+            $("#instruction").append(cancel);
+        }
+        
+        $("#choices").html(this.context.stage.context.state.choices.map(c => `[${c.option}] ` + UI.detokenize(c.parts)).join("<br />"));
+
+        callback();
+        return true;
+    }
+};

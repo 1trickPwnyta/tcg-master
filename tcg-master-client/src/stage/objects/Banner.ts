@@ -1,5 +1,5 @@
-import { StageObject } from "./object";
-import { STAGE_SIZE, type Stage } from "./stage";
+import { StageObject } from "./StageObject";
+import { STAGE_SIZE, type Stage } from "../Stage";
 
 export class Banner extends StageObject {
     public override persistent: boolean = true;

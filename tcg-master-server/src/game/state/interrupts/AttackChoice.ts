@@ -1,10 +1,13 @@
 import { Attack } from "../../attacks/Attack.js";
-import { Serializable } from "../serializer.js";
-import { Choice } from "./Choice.js";
+import { Serializable, Serialize } from "../serializer.js";
+import { Choice, ChoiceMode } from "./Choice.js";
 
 @Serializable()
 export class AttackChoice extends Choice {
     private readonly attack: Attack;
+
+    @Serialize()
+    public override readonly mode: ChoiceMode = ChoiceMode.None;
 
     public override get data(): any {
         return {

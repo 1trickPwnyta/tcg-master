@@ -1,10 +1,10 @@
-import type { Stage } from "../stage";
+import type { GameContext } from "../../gameplay";
 
 export abstract class EventHandler {
-    protected stage: Stage;
+    protected context: GameContext;
 
-    public constructor(stage: Stage) {
-        this.stage = stage;
+    public constructor(context: GameContext) {
+        this.context = context;
     }
 
     public abstract onEvent(args: any, callback: () => void): void;

@@ -1,7 +1,7 @@
 import $ from "jquery";
-import { STAGE_SIZE, type Stage } from "../stage";
+import { STAGE_SIZE } from "../Stage";
 import type { Vector } from "../math";
-import { Gameplay } from "../../gameplay";
+import { type GameContext } from "../../gameplay";
 
 export enum CardinalDirection {
     Left, Up, Right, Down
@@ -27,9 +27,9 @@ export class FloatMenuOption {
         return new FloatMenuOption(element, action);
     }
 
-    public static get Cancel(): FloatMenuOption {
+    public static cancel(context: GameContext): FloatMenuOption {
         return FloatMenuOption.fromText("Cancel", () => {
-            Gameplay.instance.sendCancel();
+            context.game.sendCancel();
         });
     }
 
@@ -47,13 +47,13 @@ export class FloatMenuOption {
 };
 
 export class FloatMenu {
-    private readonly stage: Stage;
+    private readonly context: GameContext;
     private readonly options: FloatMenuOption[];
     public readonly element: JQuery<HTMLElement>;
     private readonly cancelOnClickOutside: boolean;
 
-    public constructor(stage: Stage, options: FloatMenuOption[], cancelOnClickOutside: boolean = true) {
-        this.stage = stage;
+    public constructor(context: GameContext, options: FloatMenuOption[], cancelOnClickOutside: boolean = true) {
+        this.context = context;
         this.options = options;
         for (const option of this.options) {
             option.menu = this;
@@ -75,24 +75,29 @@ export class FloatMenu {
         if (!forcedDirections.includes(CardinalDirection.Left) && (position.x < STAGE_SIZE.x / 2 || forcedDirections.includes(CardinalDirection.Right))) {
             css.left = `${position.x}px`;
             css["max-width"] = `${Math.min(0.45 * STAGE_SIZE.x, STAGE_SIZE.x * 0.9 - position.x)}px`;
+            css["transform-origin"] = "left";
         } else {
             css.right = `${STAGE_SIZE.x - position.x}px`;
             css["max-width"] = `${Math.min(0.45 * STAGE_SIZE.x, position.x - STAGE_SIZE.x * 0.1)}px`;
+            css["transform-origin"] = "right";
         }
 
         if (!forcedDirections.includes(CardinalDirection.Up) && (position.y < STAGE_SIZE.y / 2 || forcedDirections.includes(CardinalDirection.Down))) {
             css.top = `${position.y}px`;
             css["max-height"] = `${Math.min(0.9 * STAGE_SIZE.y, STAGE_SIZE.y * 0.9 - position.y)}px`;
+            css["transform-origin"] += " top";
         } else {
             css.bottom = `${STAGE_SIZE.y - position.y}px`;
             css["max-height"] = `${Math.min(0.9 * STAGE_SIZE.y, position.y - STAGE_SIZE.y * 0.1)}px`;
+            css["transform-origin"] += " bottom";
         }
 
         this.element.css(css);
         setTimeout(() => {
-            this.stage.element.append(this.element);
-            this.element.fadeTo(200, 1);
-            this.stage.registerFloatMenu(this);
+            this.context.stage.element.append(this.element);
+            this.element.fadeTo(100, 1);
+            this.element.animate({ scale: 1 }, { duration: 100, queue: false });
+            this.context.stage.registerFloatMenu(this);
         }, 1); // Wait a ms to avoid click anywhere from immediately closing the menu
     }
 
@@ -100,8 +105,8 @@ export class FloatMenu {
         const This = this;
         this.element.fadeTo(200, 0, function() {
             This.element.remove();
-            if (cancel) Gameplay.instance.sendCancel();
-            This.stage.unregisterFloatMenu(This);
+            if (cancel) This.context.game.sendCancel();
+            This.context.stage.unregisterFloatMenu(This);
         });
     }
 

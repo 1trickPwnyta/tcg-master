@@ -1,15 +1,15 @@
 import $ from "jquery";
 import { FloatMenu, FloatMenuOption } from "./FloatMenu";
-import type { Stage } from "../stage";
-import { Gameplay, type Choice } from "../../gameplay";
+import { type Choice, type GameContext } from "../../gameplay";
+import type { GameMessage } from "../messages/MessageQueue";
 
 export class ActiveMenu extends FloatMenu {
-    public constructor(stage: Stage) {
+    public constructor(context: GameContext) {
         let options: FloatMenuOption[] = [];
 
-        const attackChoice = Gameplay.instance.choices?.find(c => c.type === "attack");
+        const attackChoice = context.state.choices?.find(c => c.type === "attack");
         if (attackChoice) {
-            const attacks = stage.state!.self.active!.attacks;
+            const attacks = context.state.players.self.active!.attacks;
             options = [ ...options, ...attacks.map(a => {
                 const element = $("<div>");
                 const attackPanel = $("<div>", { class: "attack-panel" });
@@ -35,18 +35,14 @@ export class ActiveMenu extends FloatMenu {
                 }
 
                 return FloatMenuOption.fromElement(element, () => {
-                    Gameplay.instance.send(`select ${attackChoice.option}`);
-                    Gameplay.instance.addPromptListener({
-                        once: true,
-                        onPrompt: (choices: Choice[]) => {
-                            const choice = choices.find(c => c.type === "attack_name" && c.data.name === a.name);
+                    attackChoice.select();
+                    context.game.addPromptPostProcessor({
+                        onProcessed: () => {
+                            const choice = context.state.choices!.find(c => c.type === "attack_name" && c.data.name === a.name);
                             if (choice) {
-                                Gameplay.instance.send(`select ${choice.option}`);
-                                Gameplay.instance.addErrorListener({
-                                    once: true,
-                                    onError: (_: string) => {
-                                        Gameplay.instance.sendCancel();
-                                    }
+                                choice.select();
+                                context.game.addErrorPostProcessor({
+                                    onProcessed: () => context.sendCancel()
                                 });
                             }
                         }
@@ -55,15 +51,15 @@ export class ActiveMenu extends FloatMenu {
             }) ];
         }
 
-        const retreatChoice = Gameplay.instance.choices?.find(c => c.type === "retreat");
+        const retreatChoice = context.state.choices?.find(c => c.type === "retreat");
         if (retreatChoice) {
-            options.push(FloatMenuOption.fromText(`Retreat ${Array.from({ length: stage.state!.self.active!.retreatCost }, () => "⚪").join("")}`, () => {
-                Gameplay.instance.send(`select ${retreatChoice.option}`);
+            options.push(FloatMenuOption.fromText(`Retreat ${Array.from({ length: context.state.players.self.active!.retreatCost }, () => "⚪").join("")}`, () => {
+                retreatChoice.select();
             }));
         }
 
-        options.push(FloatMenuOption.Cancel);
+        options.push(FloatMenuOption.cancel(context));
 
-        super(stage, options);
+        super(context, options);
     }
 };

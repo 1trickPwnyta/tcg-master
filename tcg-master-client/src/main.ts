@@ -7,9 +7,7 @@ import { Storage } from "./storage.ts";
 import { Gameplay } from "./gameplay.ts";
 
 $("#stage").on("click", function(event) {
-    if (Gameplay.instance) {
-        Gameplay.instance.onAnywhereClick(event);
-    }
+    Gameplay.instance?.onAnywhereClick(event);
 });
 
 if (Storage.User) {

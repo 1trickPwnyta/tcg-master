@@ -1,23 +1,24 @@
 import $ from "jquery";
-import { Card, type PokemonCard } from "../cards";
-import { StageObject } from "../object";
-import { ACTIVE_POSITION, BENCH_POSITION, CARD_SIZE, DECK_POSITION, DISCARD_POSITION, HAND_POSITION as HAND_POSITION, Perspective, PRIZE_POSITION, STAGE_SIZE } from "../stage";
+import { StageObject } from "../objects/StageObject";
+import { ACTIVE_POSITION, BENCH_POSITION, CARD_SIZE, DECK_POSITION, DISCARD_POSITION, HAND_POSITION as HAND_POSITION, Perspective, PRIZE_POSITION, STAGE_SIZE } from "../Stage";
 import type { CardState, PokemonCardState } from "../state";
 import { EventHandler } from "./EventHandler";
 import { Vector } from "../math";
+import type { PokemonCard } from "../objects/PokemonCard";
+import { Card } from "../objects/Card";
 
 export type Location = "active" | "bench" | "discard" | "deck" | "prizes" | "hand" | number | undefined;
 
 export class EventHandler_CardMove extends EventHandler {
     public override onEvent(args: { owner: number, mover: CardState, from: Location, to: Location }, callback: () => void) {
-        const cardFromHand = this.stage.hand.children().filter(function() {
+        const cardFromHand = this.context.stage.hand.children().filter(function() {
             return $(this).prop("card_id") === args.mover.id;
         });
         
         let targetPosition: Vector | undefined;
         let attachedToCard: PokemonCard | undefined;
         if (typeof args.to === "number") {
-            attachedToCard = this.stage.getCard(args.to) as PokemonCard | undefined;
+            attachedToCard = this.context.stage.getCard(args.to) as PokemonCard | undefined;
             targetPosition = attachedToCard?.position;
         } else {
             switch (args.to) {
@@ -34,16 +35,16 @@ export class EventHandler_CardMove extends EventHandler {
         let sourcePosition: Vector | undefined;
         let attachedFromCard: PokemonCard | undefined;
         if (typeof args.from === "number") {
-            attachedFromCard = this.stage.getCard(args.from) as PokemonCard | undefined;
+            attachedFromCard = this.context.stage.getCard(args.from) as PokemonCard | undefined;
             sourcePosition = attachedFromCard?.position;
-        } else if (this.stage.centerCard?.id === args.mover.id) {
+        } else if (this.context.stage.centerCard?.id === args.mover.id) {
             sourcePosition = STAGE_SIZE.half();
         } else {
             switch (args.from) {
                 case "active": sourcePosition = ACTIVE_POSITION; break;
                 case "bench": sourcePosition = BENCH_POSITION; break;
                 case "hand":
-                    if (this.stage.isMe(args.owner) && cardFromHand.length) {
+                    if (this.context.stage.isMe(args.owner) && cardFromHand.length) {
                         const rect = cardFromHand.parent()[0].getBoundingClientRect();
                         sourcePosition = new Vector(parseInt(cardFromHand.css("left")) / rect.width * STAGE_SIZE.x, HAND_POSITION.y);
                     } else {
@@ -58,29 +59,29 @@ export class EventHandler_CardMove extends EventHandler {
         }
         
         if (targetPosition && sourcePosition) {
-            if (!this.stage.isMe(args.owner)) {
+            if (!this.context.stage.isMe(args.owner)) {
                 targetPosition = targetPosition.invert();
             }
 
-            let card = this.stage.getCard(args.mover.id) as StageObject;
+            let card = this.context.stage.getCard(args.mover.id) as StageObject;
             if (!card) {
                 if (typeof args.to === "number" || args.to === "discard" || args.to === "active" || args.to === "bench") {
-                    card = new Card(this.stage, args.mover);
+                    card = new Card(this.context, args.mover);
                 } else {
-                    card = new StageObject(this.stage, "facedown");
+                    card = new StageObject(this.context.stage, "facedown");
                     card.element.css({
                         width: `${CARD_SIZE.x}px`,
                         height: `${CARD_SIZE.y}px`
                     });
                 }
                 card.position = sourcePosition;
-                if (!this.stage.isMe(args.owner)) {
+                if (!this.context.stage.isMe(args.owner)) {
                     card.perspective = Perspective.Opposing;
                 }
                 card.draw();
             }
 
-            const stage = this.stage;
+            const stage = this.context.stage;
             if (attachedFromCard) {
                 stage.element.append(card.element);
                 card.position = attachedFromCard.position;
@@ -139,7 +140,7 @@ export class EventHandler_CardMove extends EventHandler {
                     stage.centerCard = null;
                 }
 
-                stage.draw();
+                stage.render();
                 callback();
             });
         } else {

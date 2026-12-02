@@ -2,6 +2,9 @@ import $ from "jquery";
 import { Gameplay } from "./gameplay";
 import { UI } from "./ui";
 import { Storage } from "./storage";
+import { io } from "socket.io-client";
+import config from "../config.json" with { type: "json" };
+import { PvP } from "./pvp";
 
 declare global {
     var submitName: (e: Event) => void;
@@ -24,11 +27,26 @@ globalThis.submitName = (e: Event) => {
 };
 
 globalThis.newGameCom = () => {
-    Gameplay.startVsCom();
+    UI.switchToApp($("#gameplay"), () => {
+    const socket = io(config.server, {
+        timeout: 600000,
+        reconnection: true,
+        reconnectionAttempts: Infinity,
+        reconnectionDelay: 1000
+    });
+    socket.on("START", () => Gameplay.start(socket));
+    socket.emit("START", {
+        name: Storage.User!.name,
+        opponent: "com"
+    });
+});
 };
 
 globalThis.newGameHuman = () => {
-    Gameplay.startVsHuman();
+    UI.setWaitMessage("Searching for another player...");
+    UI.switchToApp($("#waiting"), () => PvP.match(socket => {
+        UI.switchToApp($("#gameplay"), () => Gameplay.start(socket));
+    }));
 };
 
 globalThis.formSubmit = (e: Event) => {

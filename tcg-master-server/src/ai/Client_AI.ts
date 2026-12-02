@@ -23,7 +23,7 @@ export class Client_AI extends Client {
 
     public override sendEvent(_: ClientEvent) { }
 
-    public override sendInfo(_: any[]) { }
+    public override sendInfo(_id: number, _: any[]) { }
 
     public override sync() { }
 

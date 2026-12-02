@@ -1,17 +1,20 @@
 import $ from "jquery";
 import { Vector } from "./math";
-import type { CardState, Player, State } from "./state";
-import { Card, PokemonCard } from "./cards";
+import type { CardState, Player } from "./state";
 import { EventHandler } from "./events/EventHandler";
 import { EventHandler_CardMove } from "./events/EventHandler_CardMove";
 import { EventHandler_Damage } from "./events/EventHandler_Damage";
 import { EventHandler_Attack } from "./events/EventHandler_Attack";
 import { EventHandler_CoinFlip } from "./events/EventHandler_CoinFlip";
 import { EventHandler_Banner } from "./events/EventHandler_Banner";
-import { StageObject } from "./object";
-import { Gameplay, type Choice, type IPromptListener } from "../gameplay";
+import { StageObject } from "./objects/StageObject";
+import { GameContext, type Choice } from "../gameplay";
 import { EventHandler_Trainer } from "./events/EventHandler_Trainer";
 import type { FloatMenu } from "./menus/FloatMenu";
+import { Card } from "./objects/Card";
+import { PokemonCard } from "./objects/PokemonCard";
+import type { IMessagePostProcessor } from "./messages/MessageProcessor";
+import type { GameMessage } from "./messages/MessageQueue";
 
 export const STAGE_SIZE = new Vector(600, 600);
 export const CARD_SIZE = new Vector(72, 99);
@@ -30,19 +33,15 @@ export enum Perspective {
 
 export type StageEvent = { type: string, args: any };
 
-export class Stage implements IPromptListener {
+export class Stage implements IMessagePostProcessor {
     private handlers: Map<string, EventHandler>;
-    private _state?: State;
+    public readonly context: GameContext;
     private readonly objects: StageObject[] = [];
     private cards: Card[] = [];
     public freeze: boolean = false;
     public readonly once: boolean = false;
     public centerCard: CardState | null = null;
     private floatMenu: FloatMenu | null = null;
-
-    public get state(): State | undefined {
-        return this._state;
-    }
 
     public get element(): JQuery<HTMLElement> {
         return $("#stage");
@@ -52,47 +51,51 @@ export class Stage implements IPromptListener {
         return $("#hand");
     }
 
-    public constructor() {
+    public constructor(context: GameContext) {
+        this.context = context;
+        this.context.stage = this;
         this.handlers = new Map<string, EventHandler>();
-        this.handlers.set("banner", new EventHandler_Banner(this));
-        this.handlers.set("card_move", new EventHandler_CardMove(this));
-        this.handlers.set("attack", new EventHandler_Attack(this));
-        this.handlers.set("damage", new EventHandler_Damage(this));
-        this.handlers.set("coin", new EventHandler_CoinFlip(this));
-        this.handlers.set("trainer", new EventHandler_Trainer(this));
+        this.handlers.set("banner", new EventHandler_Banner(this.context));
+        this.handlers.set("card_move", new EventHandler_CardMove(this.context));
+        this.handlers.set("attack", new EventHandler_Attack(this.context));
+        this.handlers.set("damage", new EventHandler_Damage(this.context));
+        this.handlers.set("coin", new EventHandler_CoinFlip(this.context));
+        this.handlers.set("trainer", new EventHandler_Trainer(this.context));
     }
 
-    public onPrompt(choices: Choice[]) {
-        this.highlightTargets(choices);
+    public onProcessed(_: GameMessage) {
+        this.highlightTargets();
     }
 
-    private highlightTargets(choices: Choice[]) {
-        const targets = choices.map(c => c.target);
-
-        const playCardChoice = choices.find(c => c.type === "play_card");
+    private highlightTargets() {
         for (const card of this.hand.children()) {
-            if (playCardChoice || targets.includes($(card).prop("card_id"))) {
-                $(card).find("*").addClass("selectable");
-            } else {
-                $(card).find("*").removeClass("selectable");
-            }
+            $(card).find("*").removeClass("selectable");
+        }
+        for (const card of this.cards) {
+            card.element.removeClass("selectable");
         }
 
-        for (const card of this.cards) {
-            if (targets.includes(card.id)) {
-                card.element.addClass("selectable");
-            } else {
-                card.element.removeClass("selectable");
+        if (this.context.state.choices) {
+            const targets = this.context.state.choices.map(c => c.target);
+
+            const playCardChoice = this.context.state.choices.find(c => c.type === "play_card");
+            for (const card of this.hand.children()) {
+                if (playCardChoice || targets.includes($(card).prop("card_id"))) {
+                    $(card).find("*").addClass("selectable");
+                }
             }
-        }
-        if (this.state) {
-            const playCardChoice = choices.find(c => c.type === "play_card");
+
+            for (const card of this.cards) {
+                if (targets.includes(card.id)) {
+                    card.element.addClass("selectable");
+                }
+            }
             if (playCardChoice) {
-                if (this.state.self.active) {
-                    const active = this.getCard(this.state.self.active.id)!;
+                if (this.context.state.players.self.active) {
+                    const active = this.getCard(this.context.state.players.self.active.id)!;
                     active.element.addClass("selectable");
                 }
-                for (const benched of this.state.self.bench) {
+                for (const benched of this.context.state.players.self.bench) {
                     const card = this.getCard(benched.id)!;
                     card.element.addClass("selectable");
                 }
@@ -114,14 +117,14 @@ export class Stage implements IPromptListener {
     }
 
     public isMe(id: number): boolean {
-        return id === this.state?.self.id;
+        return id === this.context.state.players.self.id;
     }
 
     public getPlayer(id: number): Player | null {
-        if (id === this.state?.self.id) {
-            return this.state.self;
-        } else if (id === this.state?.opponent.id) {
-            return this.state.opponent;
+        if (id === this.context.state.players.self.id) {
+            return this.context.state.players.self;
+        } else if (id === this.context.state.players.opponent.id) {
+            return this.context.state.players.opponent;
         }
 
         return null;
@@ -147,11 +150,6 @@ export class Stage implements IPromptListener {
         this.cards.splice(this.cards.findIndex(c => c.id === card.id), 1);
     }
 
-    public update(state: State) {
-        this._state = state;
-        this.draw();
-    }
-
     public handleEvent(event: StageEvent, callback: () => void) {
         const handler = this.handlers.get(event.type);
         if (handler) {
@@ -161,7 +159,7 @@ export class Stage implements IPromptListener {
         }
     }
 
-    public draw() {
+    public render() {
         if (this.freeze) return;
 
         for (const object of this.objects.filter(o => !o.persistent)) {
@@ -169,38 +167,30 @@ export class Stage implements IPromptListener {
         }
         this.cards = [];
         
-        if (this.state) {
-            this.drawPlayer(Perspective.Favoring, this.state.self);
-            this.drawPlayer(Perspective.Opposing, this.state.opponent);
-        }
+        this.renderPlayer(Perspective.Favoring, this.context.state.players.self);
+        this.renderPlayer(Perspective.Opposing, this.context.state.players.opponent);
 
         if (this.centerCard) {
-            const card = new Card(this, this.centerCard);
+            const card = new Card(this.context, this.centerCard);
             card.position = STAGE_SIZE.half();
             card.perspective = this.isMe(this.centerCard.owner_id) ? Perspective.Favoring : Perspective.Opposing;
             card.draw();
         }
 
-        this.highlightTargets(Gameplay.instance.choices ?? []);
+        this.highlightTargets();
     }
 
-    private drawPlayer(perspective: Perspective, player: Player) {
+    private renderPlayer(perspective: Perspective, player: Player) {
         if (player.active) {
-            const card = new PokemonCard(this, player.active);
+            const card = new PokemonCard(this.context, player.active);
             card.position = ACTIVE_POSITION;
             card.perspective = perspective;
             card.draw();
-
-            // Hide the attack menu when no attack choices are available
-            if (!Gameplay.instance.choices?.some(c => c.type === "attack_name")) {
-                const menu = $("#attack-menu");
-                menu.css("display", "none");
-            }
         }
 
         let benchPosition = BENCH_POSITION.translate(-(player.bench.length - 1) * BENCH_OFFSET / 2, 0);
         for (let i = 0; i < player.bench.length; i++) {
-            const card = new PokemonCard(this, player.bench[i]);
+            const card = new PokemonCard(this.context, player.bench[i]);
             card.position = benchPosition;
             card.perspective = perspective;
             card.draw();
@@ -227,7 +217,7 @@ export class Stage implements IPromptListener {
         }
 
         if (player.discard.length) {
-            const card = new Card(this, player.discard[player.discard.length - 1]);
+            const card = new Card(this.context, player.discard[player.discard.length - 1]);
             card.element.css({
                 boxShadow: `-${player.discard.length / 10}px ${player.discard.length / 5}px 0px #555228`
             });
@@ -282,32 +272,28 @@ export class Stage implements IPromptListener {
                 } else {
                     shell = $("<div>");
                     shell.prop("card_id", card.id);
-                    shell.on("mouseover", () => Gameplay.instance.showcase(card.graphicPath));
+                    shell.on("mouseover", () => this.context.game.showcase(card.graphicPath));
                     const cardButton = $("<div>", { class: "card" });
                     cardButton.css({ "background-image": `url("/card-images/${card.graphicPath}")` });
                     cardButton.on("click", () => {
                         const select = (choices: Choice[]) => {
                             const selectCardChoice = choices.find(c => c.target === card.id);
-                            if (selectCardChoice) {
-                                Gameplay.instance.send(`select ${selectCardChoice.option}`);
-                            }
+                            selectCardChoice?.select();
                         };
 
-                        const playCardChoice = Gameplay.instance.choices?.find(c => c.type === "play_card");
+                        const playCardChoice = this.context.state.choices?.find(c => c.type === "play_card");
                         if (playCardChoice) {
-                            Gameplay.instance.send(`select ${playCardChoice.option}`);
-                            Gameplay.instance.addPromptListener({
-                                once: true,
-                                onPrompt: (choices: Choice[]) => {
-                                    select(choices);
-                                    Gameplay.instance.addErrorListener({
-                                        once: true,
-                                        onError: (_: string) => Gameplay.instance.send(`select \``)
+                            playCardChoice.select();
+                            this.context.game.addPromptPostProcessor({
+                                onProcessed: () => {
+                                    select(this.context.state.choices!);
+                                    this.context.game.addErrorPostProcessor({
+                                        onProcessed: () => this.context.sendCancel()
                                     });
                                 }
                             });
-                        } else if (Gameplay.instance.choices) {
-                            select(Gameplay.instance.choices);
+                        } else if (this.context.state.choices) {
+                            select(this.context.state.choices);
                         }
                     });
                     shell.append(cardButton);
