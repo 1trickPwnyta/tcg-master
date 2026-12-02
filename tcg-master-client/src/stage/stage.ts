@@ -116,6 +116,10 @@ export class Stage implements IMessagePostProcessor {
         }
     }
 
+    public getFloatMenu(): FloatMenu | null {
+        return this.floatMenu;
+    }
+
     public isMe(id: number): boolean {
         return id === this.context.state.players.self.id;
     }

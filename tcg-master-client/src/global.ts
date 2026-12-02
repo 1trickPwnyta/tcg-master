@@ -54,5 +54,5 @@ globalThis.formSubmit = (e: Event) => {
     const form = $("#input-form");
     const input = form.find("input[type=\"text\"]").val() as string;
     form.trigger("reset");
-    Gameplay.instance.send(input.trim());
+    Gameplay.instance.getContext().send(input.trim());
 };

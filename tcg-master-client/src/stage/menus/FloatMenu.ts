@@ -29,7 +29,7 @@ export class FloatMenuOption {
 
     public static cancel(context: GameContext): FloatMenuOption {
         return FloatMenuOption.fromText("Cancel", () => {
-            context.game.sendCancel();
+            context.sendCancel();
         });
     }
 
@@ -105,7 +105,7 @@ export class FloatMenu {
         const This = this;
         this.element.fadeTo(200, 0, function() {
             This.element.remove();
-            if (cancel) This.context.game.sendCancel();
+            if (cancel) This.context.sendCancel();
             This.context.stage.unregisterFloatMenu(This);
         });
     }

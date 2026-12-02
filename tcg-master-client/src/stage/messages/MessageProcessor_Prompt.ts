@@ -25,8 +25,7 @@ export class MessageProcessor_Prompt extends MessageProcessor {
         if (nonTargetChoices.length) {
             const buttonChoices = nonTargetChoices.filter(c => c.mode === "button");
             for (const choice of buttonChoices) {
-                const button = $("<button>").text(choice.label ?? UI.detokenize(choice.parts));
-                button.on("click", () => choice.select());
+                const button = this.makeButton(choice.label ?? UI.detokenize(choice.parts), () => choice.select());
                 $("#instruction").append(button);
             }
 
@@ -52,9 +51,7 @@ export class MessageProcessor_Prompt extends MessageProcessor {
 
         const cancelChoice = this.context.stage.context.state.choices.find(c => c.type === "cancel");
         if (cancelChoice) {
-            const cancel = $("<button>");
-            cancel.text("Cancel");
-            cancel.on("click", () => {
+            const cancel = this.makeButton("Cancel", () => {
                 this.context.stage.context.sendCancel();
             });
             $("#instruction").append(cancel);
@@ -63,5 +60,15 @@ export class MessageProcessor_Prompt extends MessageProcessor {
         $("#choices").html(this.context.stage.context.state.choices.map(c => `[${c.option}] ` + UI.detokenize(c.parts)).join("<br />"));
 
         callback();
+    }
+
+    private makeButton(text: string, click: () => void): JQuery<HTMLElement> {
+        const button = $("<button>").text(text);
+        const This = this;
+        button.on("click", function() {
+            This.context.stage.getFloatMenu()?.close(false);
+            click();
+        });
+        return button;
     }
 };

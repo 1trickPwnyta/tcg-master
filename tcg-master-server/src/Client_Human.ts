@@ -96,7 +96,10 @@ export class Client_Human extends Client {
     }
 
     public override error(message: string) {
-        this.socket.emit("ERR", [ { name: message, type: "error" } ]);
+        this.socket.emit("ERR", {
+            id: -1,
+            tokens: [ { name: message, type: "error" } ]
+        });
     }
 
     public override prompt(interrupt: InterruptSync) {
