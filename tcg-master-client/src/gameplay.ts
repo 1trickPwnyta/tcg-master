@@ -101,19 +101,19 @@ export class Gameplay implements IMessageConsumer {
     private readonly events: MessageQueue;
     private readonly messageProcessors: Map<string, MessageProcessor>;
     private readonly ui: UI;
-    private _busy: boolean = false;
+    private _processing: number = 0;
     private syncInterval: any;
     private dirty: boolean = false;
     private readonly promptProcessor: MessageProcessor_Prompt;
     private readonly errorProcessor: MessageProcessor_Message;
 
     public get busy(): boolean {
-        return this._busy;
+        return this._processing > 0;
     }
 
     private constructor(socket: Socket) {
         this.socket = socket;
-        this.stage = new Stage(new GameContext(this, this.socket));
+        this.stage = new Stage(this.getContext());
         this.ui = new UI();
 
         const context = { game: this, ui: this.ui, stage: this.stage };
@@ -145,12 +145,18 @@ export class Gameplay implements IMessageConsumer {
     }
 
     private update() {
-        this._busy = false;
-        const next = this.events.next();
-        if (next) {
+        if (this.events.any && !this.busy) {
+            const next = this.events.next()!;
             this.consumeMessage(next);
         }
     }
+
+    public getContext(): GameContext {
+        const context = new GameContext(this, this.socket);
+        context.stage = this.stage;
+        context.state = this.stage?.context.state;
+        return context;
+    };
 
     public addPromptPostProcessor(processor: IMessagePostProcessor, ephemeral: boolean = true) {
         this.promptProcessor.addPostProcessor(processor, ephemeral);
@@ -172,12 +178,16 @@ export class Gameplay implements IMessageConsumer {
         this.dirty = true;
 
         if (this.busy && !message.urgent) {
-            return false;
+            return;
         }
 
         const processor = this.messageProcessors.get(message.code);
         if (processor) {
-            this._busy = !processor.processMessage(message, () => this.update());
+            this._processing++;
+            processor.processMessage(message, () => {
+                this._processing--;
+                this.update();
+            });
         } else {
             console.error(`Unsupported message code: ${message.code}`);
         }

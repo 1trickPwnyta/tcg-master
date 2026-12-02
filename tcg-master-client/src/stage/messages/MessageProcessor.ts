@@ -22,8 +22,8 @@ export abstract class MessageProcessor {
         this.context = context;
     }
 
-    public processMessage(message: GameMessage, callback: () => void): boolean {
-        const finishedSync = this._processMessage(message, callback);
+    public processMessage(message: GameMessage, callback: () => void) {
+        this._processMessage(message, callback);
         while (this.ephemeralPostProcessors.length) {
             const processor = this.ephemeralPostProcessors.pop()!;
             processor.onProcessed(message);
@@ -31,10 +31,9 @@ export abstract class MessageProcessor {
         for (const processor of this.postProcessors) {
             processor.onProcessed(message);
         }
-        return finishedSync;
     }
 
-    protected abstract _processMessage(message: GameMessage, callback: () => void): boolean;
+    protected abstract _processMessage(message: GameMessage, callback: () => void): void;
 
     public addPostProcessor(postProcessor: IMessagePostProcessor, ephemeral: boolean = true) {
         if (ephemeral) {

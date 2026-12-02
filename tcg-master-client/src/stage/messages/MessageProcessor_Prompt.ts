@@ -8,7 +8,7 @@ import { MessageProcessor } from "./MessageProcessor";
 import type { GameMessage } from "./MessageQueue";
 
 export class MessageProcessor_Prompt extends MessageProcessor {
-    public _processMessage(message: GameMessage, callback: () => void): boolean {
+    public _processMessage(message: GameMessage, callback: () => void) {
         const prompt = message.payload as { text: any[], choices: any[] };
         const text = UI.detokenize(prompt.text);
         
@@ -63,6 +63,5 @@ export class MessageProcessor_Prompt extends MessageProcessor {
         $("#choices").html(this.context.stage.context.state.choices.map(c => `[${c.option}] ` + UI.detokenize(c.parts)).join("<br />"));
 
         callback();
-        return true;
     }
 };

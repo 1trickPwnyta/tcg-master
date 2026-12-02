@@ -17,6 +17,10 @@ export class MessageQueue {
     private readonly consumer: IMessageConsumer;
     private queue: GameMessage[];
 
+    public get any(): boolean {
+        return this.queue.length > 0;
+    }
+
     public constructor(consumer: IMessageConsumer, socket: Socket) {
         this.consumer = consumer;
         this.queue = [];

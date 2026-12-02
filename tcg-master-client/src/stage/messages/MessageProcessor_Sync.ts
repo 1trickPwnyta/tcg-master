@@ -3,7 +3,7 @@ import { MessageProcessor } from "./MessageProcessor";
 import type { GameMessage } from "./MessageQueue";
 
 export class MessageProcessor_Sync extends MessageProcessor {
-    protected _processMessage(message: GameMessage, callback: () => void): boolean {
+    protected _processMessage(message: GameMessage, callback: () => void) {
         const players = JSON.parse(message.payload) as { self: Player, opponent: Player };
 
         if (!this.context.stage.context.state) {
@@ -15,6 +15,5 @@ export class MessageProcessor_Sync extends MessageProcessor {
         this.context.game.clearDirty();
 
         callback();
-        return true;
     }
 };

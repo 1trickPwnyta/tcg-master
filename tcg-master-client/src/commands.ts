@@ -20,7 +20,7 @@ const list = {
 };
 
 function execute(command: string) {
-    Gameplay.instance.send(command);
+    Gameplay.instance.getContext().send(command);
     $("#input")[0].focus();
 }
 

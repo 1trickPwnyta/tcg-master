@@ -24,7 +24,7 @@ export class Client_Human extends Client {
                     const response = Command.execute(context);
                     if (response !== undefined) {
                         console.log(`Command ${context.name} responded: ${Client.tokenize(...response).map(t => t.name).join(" ")}`);
-                        socket.emit("INFO", Client.tokenize(...response));
+                        this.sendInfo(-1, ...response);
                     }
                 } catch (e) {
                     if (e instanceof CommandNotFoundError) {
