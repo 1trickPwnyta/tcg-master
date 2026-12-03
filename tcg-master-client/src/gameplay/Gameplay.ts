@@ -14,6 +14,7 @@ import { MessageProcessor_NewGame } from "./messages/MessageProcessor_NewGame";
 import { MessageProcessor_Error } from "./messages/MessageProcessor_Error";
 import { MessageProcessor_GameOver } from "./messages/MessageProcessor_GameOver";
 import { GameContext } from "./GameContext";
+import { Showcase } from "./Showcase";
 
 export class Gameplay implements IMessageConsumer {
     private static _instance?: Gameplay;
@@ -39,6 +40,7 @@ export class Gameplay implements IMessageConsumer {
     private dirty: boolean = false;
     private readonly promptProcessor: MessageProcessor_Prompt;
     private readonly errorProcessor: MessageProcessor_Error;
+    public readonly showcase: Showcase;
 
     public get busy(): boolean {
         return this._processing > 0;
@@ -48,6 +50,7 @@ export class Gameplay implements IMessageConsumer {
         this.socket = socket;
         this.stage = new Stage(this.getContext());
         this.ui = new UI();
+        this.showcase = new Showcase();
 
         const context = { game: this, ui: this.ui, stage: this.stage };
         this.queue = new MessageQueue(this, this.socket);
@@ -130,19 +133,6 @@ export class Gameplay implements IMessageConsumer {
         } else {
             console.error(`Unsupported message code: ${message.code}`);
         }
-    }
-
-    public showcase(path: string) {
-        const showcase = $("#showcase");
-        const currentImage = showcase.find("div");
-        if (currentImage.length) {
-            currentImage.fadeOut(200, function() { $(this).remove(); });
-        }
-        const image = $("<div>");
-        image.css("background-image", `url("/card-images/${path}")`);
-        image.css("display", "none");
-        showcase.append(image);
-        image.fadeIn(200);
     }
 
     public onAnywhereClick(event: JQuery.ClickEvent) {

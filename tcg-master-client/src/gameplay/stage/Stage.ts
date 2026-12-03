@@ -287,7 +287,8 @@ export class Stage implements IMessagePostProcessor {
                 } else {
                     shell = $("<div>");
                     shell.prop("card_id", card.id);
-                    shell.on("mouseover", () => this.context.game.showcase(card.graphicPath));
+                    shell.on("mouseover", () => this.context.game.showcase.show(card.graphicPath, true));
+                    shell.on("mouseout", () => this.context.game.showcase.revert());
                     const cardButton = $("<div>", { class: "card" });
                     cardButton.css({ "background-image": `url("/card-images/${card.graphicPath}")` });
                     cardButton.on("click", () => {

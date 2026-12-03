@@ -35,7 +35,8 @@ export class Card extends StageObject {
             height: `${CARD_SIZE.y}px`,
             backgroundImage: `url("/card-images/${state.graphicPath}")`
         });
-        innerElement.on("mouseover", () => this.context.game.showcase(state.graphicPath));
+        innerElement.on("mouseover", () => this.context.game.showcase.show(state.graphicPath, true));
+        innerElement.on("mouseout", () => this.context.game.showcase.revert());
         innerElement.on("click", () => {
             const choice = this.context.state.choices?.find(c => c.target === this.id);
             choice?.select();

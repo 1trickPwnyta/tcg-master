@@ -95,15 +95,15 @@ export class FloatMenu {
         this.element.css(css);
         setTimeout(() => {
             this.context.stage.element.append(this.element);
-            this.element.fadeTo(100, 1);
-            this.element.animate({ scale: 1 }, { duration: 100, queue: false });
+            this.element.fadeTo(50, 1);
+            this.element.animate({ scale: 1 }, { duration: 50, queue: false });
             this.context.stage.registerFloatMenu(this);
         }, 1); // Wait a ms to avoid click anywhere from immediately closing the menu
     }
 
     public close(cancel: boolean) {
         const This = this;
-        this.element.fadeTo(200, 0, function() {
+        this.element.fadeTo(100, 0, function() {
             This.element.remove();
             if (cancel) This.context.sendCancel();
             This.context.stage.unregisterFloatMenu(This);
