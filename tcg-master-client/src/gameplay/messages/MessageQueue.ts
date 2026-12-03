@@ -1,5 +1,4 @@
 import type { Socket } from "socket.io-client";
-import type { StageEvent } from "../Stage";
 
 const URGENT_MESSAGE_CODES = [ "WAIT", "INFO", "VIEW", "ERR", "NEW" ];
 

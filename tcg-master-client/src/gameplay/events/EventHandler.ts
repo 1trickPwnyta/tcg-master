@@ -1,4 +1,4 @@
-import type { GameContext } from "../../gameplay";
+import type { GameContext } from "../GameContext";
 
 export abstract class EventHandler {
     protected context: GameContext;

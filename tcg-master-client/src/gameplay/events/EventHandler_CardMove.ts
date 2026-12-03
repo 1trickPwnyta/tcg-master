@@ -1,11 +1,11 @@
 import $ from "jquery";
-import { StageObject } from "../objects/StageObject";
-import { ACTIVE_POSITION, BENCH_POSITION, CARD_SIZE, DECK_POSITION, DISCARD_POSITION, HAND_POSITION as HAND_POSITION, Perspective, PRIZE_POSITION, STAGE_SIZE } from "../Stage";
+import { StageObject } from "../stage/objects/StageObject";
+import { ACTIVE_POSITION, BENCH_POSITION, CARD_SIZE, DECK_POSITION, DISCARD_POSITION, HAND_POSITION, Perspective, PRIZE_POSITION, STAGE_SIZE } from "../stage/Stage";
 import type { CardState, PokemonCardState } from "../state";
 import { EventHandler } from "./EventHandler";
-import { Vector } from "../math";
-import type { PokemonCard } from "../objects/PokemonCard";
-import { Card } from "../objects/Card";
+import { Vector } from "../stage/math";
+import type { PokemonCard } from "../stage/objects/PokemonCard";
+import { Card } from "../stage/objects/Card";
 
 export type Location = "active" | "bench" | "discard" | "deck" | "prizes" | "hand" | number | undefined;
 
@@ -122,7 +122,7 @@ export class EventHandler_CardMove extends EventHandler {
             const player = stage.getPlayer(args.owner);
             if (player) {
                 if (attachedFromCard) {
-                    attachedFromCard.state.attachments.cards.splice(attachedFromCard.state.attachments.cards.findIndex(c => c.id === args.mover.id), 1);
+                    attachedFromCard.state.attachments.cards.splice(attachedFromCard.state.attachments.cards.findIndex((c: CardState) => c.id === args.mover.id), 1);
                 } else if (args.from === "active") {
                     player.active = undefined;
                 } else if (args.from === "bench") {

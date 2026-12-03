@@ -1,9 +1,9 @@
 import { Vector } from "../math";
 import { StageObject } from "./StageObject";
 import { CARD_SIZE } from "../Stage";
-import type { PokemonCardState } from "../state";
+import type { PokemonCardState } from "../../state";
 import { Card } from "./Card";
-import type { GameContext } from "../../gameplay";
+import type { GameContext } from "../../GameContext";
 
 const CARD_OFFSET = 15;
 const CARD_ZINDEX = 100;

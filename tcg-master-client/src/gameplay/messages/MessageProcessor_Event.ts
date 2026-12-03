@@ -1,4 +1,4 @@
-import type { StageEvent } from "../Stage";
+import type { StageEvent } from "../stage/Stage";
 import { MessageProcessor } from "./MessageProcessor";
 import type { GameMessage } from "./MessageQueue";
 

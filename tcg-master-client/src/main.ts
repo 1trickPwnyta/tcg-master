@@ -1,10 +1,10 @@
 import $ from "jquery";
-import "./global.ts";
-import "./text.ts";
-import "./commands.ts";
-import { UI } from "./ui.ts";
-import { Storage } from "./storage.ts";
-import { Gameplay } from "./gameplay.ts";
+import "./global";
+import "./text";
+import "./commands";
+import { UI } from "./ui";
+import { Storage } from "./storage";
+import { Gameplay } from "./gameplay/Gameplay";
 
 $(document).on("click", function(event) {
     Gameplay.instance?.onAnywhereClick(event);

@@ -1,11 +1,11 @@
 import $ from "jquery";
-import { type GameContext } from "../../gameplay";
 import { StageObject } from "./StageObject";
 import { CARD_SIZE, STAGE_SIZE } from "../Stage";
-import type { CardState, PokemonCardState } from "../state";
+import type { CardState, PokemonCardState } from "../../state";
 import { CardinalDirection } from "../menus/FloatMenu";
 import { ActiveMenu } from "../menus/ActiveMenu";
 import { BenchMenu } from "../menus/BenchMenu";
+import type { GameContext } from "../../GameContext";
 
 const CARD_ZINDEX = 100;
 

@@ -1,6 +1,6 @@
-import { Vector } from "../math";
-import { StageObject } from "../objects/StageObject";
-import { STAGE_SIZE } from "../Stage";
+import { Vector } from "../stage/math";
+import { StageObject } from "../stage/objects/StageObject";
+import { STAGE_SIZE } from "../stage/Stage";
 import { EventHandler } from "./EventHandler";
 
 export class EventHandler_CoinFlip extends EventHandler {

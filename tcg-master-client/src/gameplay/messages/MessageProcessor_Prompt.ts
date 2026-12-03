@@ -1,9 +1,9 @@
 import $ from "jquery";
-import { Choice } from "../../gameplay";
+import { Choice } from "../Choice";
 import { UI } from "../../ui";
-import { Vector } from "../math";
-import { FloatMenu, FloatMenuOption } from "../menus/FloatMenu";
-import { STAGE_SIZE } from "../Stage";
+import { Vector } from "../stage/math";
+import { FloatMenu, FloatMenuOption } from "../stage/menus/FloatMenu";
+import { STAGE_SIZE } from "../stage/Stage";
 import { MessageProcessor } from "./MessageProcessor";
 import type { GameMessage } from "./MessageQueue";
 

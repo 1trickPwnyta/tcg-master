@@ -1,6 +1,6 @@
-import type { Gameplay } from "../../gameplay";
 import type { UI } from "../../ui";
-import type { Stage } from "../Stage";
+import type { Gameplay } from "../Gameplay";
+import type { Stage } from "../stage/Stage";
 import type { GameMessage } from "./MessageQueue";
 
 export type MessageContext = {

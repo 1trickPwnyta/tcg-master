@@ -1,5 +1,5 @@
 import $ from "jquery";
-import { Gameplay } from "./gameplay";
+import { Gameplay } from "./gameplay/Gameplay";
 import { UI } from "./ui";
 import { Storage } from "./storage";
 import { io } from "socket.io-client";

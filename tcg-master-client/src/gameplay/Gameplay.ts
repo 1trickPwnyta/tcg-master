@@ -1,88 +1,19 @@
 import $ from "jquery";
-import { MessageQueue, type GameMessage, type IMessageConsumer } from "./stage/messages/MessageQueue";
+import { MessageQueue, type GameMessage, type IMessageConsumer } from "./messages/MessageQueue";
 import { Socket } from "socket.io-client";
 import { Stage } from "./stage/Stage";
-import type { State } from "./stage/state";
-import { UI } from "./ui";
-import { MessageProcessor, type IMessagePostProcessor } from "./stage/messages/MessageProcessor";
-import { MessageProcessor_Message } from "./stage/messages/MessageProcessor_Message";
-import { MessageProcessor_Event } from "./stage/messages/MessageProcessor_Event";
-import { MessageProcessor_Showcase } from "./stage/messages/MessageProcessor_Showcase";
-import { MessageProcessor_Prompt } from "./stage/messages/MessageProcessor_Prompt";
-import { MessageProcessor_Wait } from "./stage/messages/MessageProcessor_Wait";
-import { MessageProcessor_Sync } from "./stage/messages/MessageProcessor_Sync";
-import { MessageProcessor_NewGame } from "./stage/messages/MessageProcessor_NewGame";
-import { MessageProcessor_Error } from "./stage/messages/MessageProcessor_Error";
-import { MessageProcessor_GameOver } from "./stage/messages/MessageProcessor_GameOver";
-
-export class Choice {
-    private readonly context: GameContext;
-    public readonly option: string;
-    public readonly target: string | number | null;
-    public readonly label?: string;
-    public readonly mode: "menu" | "button" | "none";
-    public readonly type?: string;
-    public readonly parts: any[];
-    public readonly data: any;
-
-    public constructor(context: GameContext, choice: any) {
-        this.context = context;
-        this.option = choice.option;
-        this.target = choice.target;
-        this.label = choice.label;
-        this.mode = choice.mode;
-        this.type = choice.type;
-        this.parts = choice.parts;
-        this.data = choice.data;
-    }
-
-    public select() {
-        if (this.context.state.choices?.some(c => c.type === this.type && c.option === this.option)) {
-            this.context.send(`select ${this.option}`);
-        }
-    }
-};
-
-export class GameContext {
-    public readonly game: Gameplay;
-    private readonly socket: Socket;
-    private _stage?: Stage;
-    private _state?: State;
-
-    public get stage(): Stage {
-        return this._stage!;
-    }
-
-    public set stage(stage: Stage) {
-        this._stage = stage;
-    }
-
-    public get state(): State {
-        return this._state!;
-    }
-
-    public set state(state: State) {
-        this._state = state;
-    }
-
-    public constructor(game: Gameplay, socket: Socket) {
-        this.game = game;
-        this.socket = socket;
-    }
-
-    public send(input: string) {
-        const log = $("#console");
-        log.append(`<span class="user-input">&gt; ${input}</span><br />`);
-        log.scrollTop(log[0].scrollHeight);
-        this.socket.emit("CMD", input);
-        $("#input")[0].focus();
-    }
-
-    public sendCancel() {
-        const cancelChoice = this.state.choices?.find(c => c.type === "cancel");
-        cancelChoice?.select();
-    }
-};
+import { UI } from "../ui";
+import { MessageProcessor, type IMessagePostProcessor } from "./messages/MessageProcessor";
+import { MessageProcessor_Message } from "./messages/MessageProcessor_Message";
+import { MessageProcessor_Event } from "./messages/MessageProcessor_Event";
+import { MessageProcessor_Showcase } from "./messages/MessageProcessor_Showcase";
+import { MessageProcessor_Prompt } from "./messages/MessageProcessor_Prompt";
+import { MessageProcessor_Wait } from "./messages/MessageProcessor_Wait";
+import { MessageProcessor_Sync } from "./messages/MessageProcessor_Sync";
+import { MessageProcessor_NewGame } from "./messages/MessageProcessor_NewGame";
+import { MessageProcessor_Error } from "./messages/MessageProcessor_Error";
+import { MessageProcessor_GameOver } from "./messages/MessageProcessor_GameOver";
+import { GameContext } from "./GameContext";
 
 export class Gameplay implements IMessageConsumer {
     private static _instance?: Gameplay;

@@ -1,4 +1,4 @@
-import { type GameContext } from "../../gameplay";
+import type { GameContext } from "../../GameContext";
 import type { Card } from "../objects/Card";
 import { FloatMenu, FloatMenuOption } from "./FloatMenu";
 

@@ -1,5 +1,5 @@
 import $ from "jquery";
-import { Gameplay } from "./gameplay";
+import { Gameplay } from "./gameplay/Gameplay";
 
 const list = {
     "You": [

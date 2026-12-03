@@ -1,6 +1,6 @@
 import $ from "jquery";
 import { FloatMenu, FloatMenuOption } from "./FloatMenu";
-import { type GameContext } from "../../gameplay";
+import type { GameContext } from "../../GameContext";
 
 export class ActiveMenu extends FloatMenu {
     public constructor(context: GameContext) {

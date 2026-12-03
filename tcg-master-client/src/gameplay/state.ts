@@ -1,4 +1,4 @@
-import type { Choice } from "../gameplay";
+import type { Choice } from "./Choice";
 
 export type CardState = {
     id: number;

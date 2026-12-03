@@ -1,8 +1,8 @@
 import "jquery.easing";
-import { StageObject } from "../objects/StageObject";
+import { StageObject } from "../stage/objects/StageObject";
 import { EventHandler } from "./EventHandler";
-import { CARD_SIZE } from "../Stage";
-import type { PokemonCard } from "../objects/PokemonCard";
+import { CARD_SIZE } from "../stage/Stage";
+import type { PokemonCard } from "../stage/objects/PokemonCard";
 
 export class EventHandler_Damage extends EventHandler {
     public onEvent(args: { receiver: number, amount: number }, callback: () => void) {

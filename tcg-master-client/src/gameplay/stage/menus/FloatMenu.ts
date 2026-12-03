@@ -1,7 +1,7 @@
 import $ from "jquery";
 import { STAGE_SIZE } from "../Stage";
 import type { Vector } from "../math";
-import { type GameContext } from "../../gameplay";
+import type { GameContext } from "../../GameContext";
 
 export enum CardinalDirection {
     Left, Up, Right, Down

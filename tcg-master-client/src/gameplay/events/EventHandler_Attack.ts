@@ -1,5 +1,5 @@
-import { Vector } from "../math";
-import { CARD_SIZE } from "../Stage";
+import { Vector } from "../stage/math";
+import { CARD_SIZE } from "../stage/Stage";
 import { EventHandler } from "./EventHandler";
 
 export class EventHandler_Attack extends EventHandler {

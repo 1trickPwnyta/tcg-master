@@ -1,9 +1,9 @@
 import $ from "jquery";
 import type { CardState } from "../state";
 import { EventHandler } from "./EventHandler";
-import { Vector } from "../math";
-import { STAGE_SIZE, HAND_POSITION, Perspective } from "../Stage";
-import { Card } from "../objects/Card";
+import { Vector } from "../stage/math";
+import { STAGE_SIZE, HAND_POSITION, Perspective } from "../stage/Stage";
+import { Card } from "../stage/objects/Card";
 
 export class EventHandler_Trainer extends EventHandler {
     public onEvent(args: { owner: number, trainer: CardState }, callback: () => void) {

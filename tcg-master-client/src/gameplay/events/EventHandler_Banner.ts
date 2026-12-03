@@ -1,4 +1,4 @@
-import { Banner } from "../objects/Banner";
+import { Banner } from "../stage/objects/Banner";
 import { EventHandler } from "./EventHandler";
 
 export class EventHandler_Banner extends EventHandler {
