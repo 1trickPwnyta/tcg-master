@@ -9,9 +9,9 @@ const CARD_OFFSET = 15;
 const CARD_ZINDEX = 100;
 
 export class PokemonCard extends Card {
-    public damage: number;
     private attachments: Card[];
     private damageCounters: StageObject;
+    private statusCounters: StageObject[] = [];
 
     public override get state(): PokemonCardState {
         return super.state as PokemonCardState;
@@ -19,8 +19,7 @@ export class PokemonCard extends Card {
 
     public constructor(context: GameContext, state: PokemonCardState) {
         super(context, state);
-        this.damage = state.damage;
-        this.damageCounters = new StageObject(context.stage, "damage-counters");
+        this.damageCounters = new StageObject(context.stage, "counters");
         this.damageCounters.neverFlip = true;
         this.damageCounters.element.css({ visibility: "hidden" });
         this.attachments = state.attachments.cards.map(c => new Card(context, c));
@@ -35,14 +34,48 @@ export class PokemonCard extends Card {
 
     public override render() {
         super.render();
-        if (this.damage) {
+        if (this.state.damage) {
             this.damageCounters.position = this.position.translate(CARD_SIZE.x / 2, -(CARD_SIZE.y / 4));
             this.damageCounters.perspective = this.perspective;
-            this.damageCounters.element.text(this.damage.toString());
+            this.damageCounters.element.text(this.state.damage.toString());
             this.damageCounters.element.css({ visibility: "visible" });
             this.damageCounters.render();
         } else {
             this.damageCounters.element.css({ visibility: "hidden" });
         }
+
+        let symbol, label;
+        switch (this.state.orientation) {
+            case "normal": this.element.css("rotate", "0deg"); break;
+            case "confused": this.element.css("rotate", "180deg"); symbol = "😵‍💫"; label = "Confused"; break;
+            case "paralyzed": this.element.css("rotate", "90deg"); symbol = "🫨"; label = "Paralyzed"; break;
+            case "asleep": this.element.css("rotate", "270deg"); symbol = "😴"; label = "Asleep"; break;
+        }
+
+        for (const counter of this.statusCounters) {
+            counter.remove();
+        }
+        this.statusCounters = [];
+
+        if (this.state.orientation && this.state.orientation !== "normal") {
+            this.renderStatusCounter(symbol!, label!);
+        }
+
+        for (const status of this.state.statuses ?? []) {
+            if (status.def === "Poison") {
+                this.renderStatusCounter("🤢", "Poison");
+            }
+        }
+    }
+
+    private renderStatusCounter(symbol: string, label: string) {
+        const counter = new StageObject(this.context.stage, "counters");
+        this.statusCounters.push(counter);
+        counter.position = this.position.translate(CARD_SIZE.x / 2, -(CARD_SIZE.y / 4) + this.statusCounters.length * CARD_SIZE.y / 4);
+        counter.perspective = this.perspective;
+        counter.neverFlip = true;
+        counter.element.text(symbol);
+        counter.element.attr("title", label);
+        counter.render();
     }
 };

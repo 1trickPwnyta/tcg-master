@@ -10,6 +10,8 @@ export type CardState = {
 export type PokemonCardState = CardState & {
     damage: number;
     attachments: { cards: CardState[] };
+    orientation: "normal" | "confused" | "asleep" | "paralyzed";
+    statuses: { def: string, args: any }[];
     attacks: { cost: string, name: string, damage?: string, text?: string }[];
     retreatCost: number;
 };

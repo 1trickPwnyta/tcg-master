@@ -285,27 +285,66 @@ export class PokemonCard extends Card {
         if (status) {
             this.statuses.splice(this.statuses.indexOf(status), 1);
         }
+
         this.statuses.push({ def: def.name, args: args });
-        this.orientation = def.orientation ?? this.orientation;
+
+        if (def.orientation) {
+            this.orientation = def.orientation;
+            this.engine.sendEvent({
+                type: ClientEventType.Orientation,
+                args: {
+                    target: this.id,
+                    orientation: def.orientation
+                }
+            });
+        }
+
         def.modifier.notify_given({
             engine: this.engine,
             owner: this.owner,
             card: this
         }, args);
+
+        this.engine.sendEvent({
+            type: ClientEventType.Status,
+            args: {
+                target: this.id,
+                mode: "add",
+                status: def.name
+            }
+        });
     }
 
     public removeStatus(def: StatusDef) {
         const status = this.statuses.find(s => s.def === def.name);
         if (status) {
             this.statuses.splice(this.statuses.indexOf(status), 1);
+
             if (def.orientation) {
                 this.orientation = "normal";
+                this.engine.sendEvent({
+                    type: ClientEventType.Orientation,
+                    args: {
+                        target: this.id,
+                        orientation: "normal"
+                    }
+                });
             }
+
             def.modifier.notify_removed({
                 engine: this.engine,
                 owner: this.owner,
                 card: this
             }, status.args);
+
+            this.engine.sendEvent({
+                type: ClientEventType.Status,
+                args: {
+                    target: this.id,
+                    mode: "remove",
+                    status: def.name
+                }
+            });
         }
     }
 

@@ -144,6 +144,10 @@ export class EventHandler_CardMove extends EventHandler {
                     player.deck--;
                 }
 
+                if (this.context.stage.centerCard?.id === args.mover.id) {
+                    this.context.stage.centerCard = null;
+                }
+
                 stage.render();
             }
 

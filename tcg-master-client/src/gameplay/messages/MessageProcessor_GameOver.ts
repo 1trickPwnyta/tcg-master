@@ -1,3 +1,4 @@
+import $ from "jquery";
 import { MessageProcessor } from "./MessageProcessor";
 import type { GameMessage } from "./MessageQueue";
 

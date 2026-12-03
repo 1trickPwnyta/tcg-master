@@ -15,6 +15,8 @@ import type { IMessagePostProcessor } from "../messages/MessageProcessor";
 import type { GameMessage } from "../messages/MessageQueue";
 import type { GameContext } from "../GameContext";
 import { Renderer_Player } from "./renderers/Renderer_Player";
+import { EventHandler_Orientation } from "../events/EventHandler_Orientation";
+import { EventHandler_Status } from "../events/EventHandler_Status";
 
 export const STAGE_SIZE = new Vector(600, 600);
 export const CARD_SIZE = new Vector(72, 99);
@@ -61,6 +63,8 @@ export class Stage implements IMessagePostProcessor {
         this.handlers.set("damage", new EventHandler_Damage(this.context));
         this.handlers.set("coin", new EventHandler_CoinFlip(this.context));
         this.handlers.set("trainer", new EventHandler_Trainer(this.context));
+        this.handlers.set("orientation", new EventHandler_Orientation(this.context));
+        this.handlers.set("status", new EventHandler_Status(this.context));
     }
 
     public onProcessed(_: GameMessage) {

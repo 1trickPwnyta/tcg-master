@@ -53,17 +53,10 @@ export class MessageQueue {
         if (message.code === "ASK" || message.code === "WAIT") {
             this.queue = this.queue.filter(q => q.code !== "ASK");
         }
-        if (message.urgent) {
+        if (message.urgent || (!this.queue.length && !this.consumer.busy)) {
             this.consumer.consumeMessage(message);
         } else {
             this.queue.push(message);
-            if (this.queue.length === 1) {
-                setTimeout(() => {
-                    if (!this.consumer.busy) {
-                        this.consumer.consumeMessage(this.next()!);
-                    }
-                }, 1); // Consume the queued message at the next opportunity but don't lock this flow
-            }
         }
     }
 };

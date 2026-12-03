@@ -46,6 +46,7 @@
 
 #stage .card {
     z-index: 100;
+    transition: rotate 0.1s;
 }
 
 #stage .card div {
@@ -83,10 +84,10 @@
     font-size: 0.8em;
 }
 
-#stage .damage-counters {
+#stage .counters {
     width: 24px;
     height: 24px;
-    background-color: #471b1b99;
+    background-color: #00000099;
     color: #dedede;
     border-radius: 50%;
     display: flex;

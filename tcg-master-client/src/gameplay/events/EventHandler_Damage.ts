@@ -27,7 +27,7 @@ export class EventHandler_Damage extends EventHandler {
             }, 2000, "easeOutCubic");
 
             setTimeout(() => {
-                card.damage += args.amount;
+                card.state.damage += args.amount;
                 card.render();
                 number.element.fadeOut(500, function() { number.remove(); });
                 callback();
