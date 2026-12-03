@@ -1,4 +1,5 @@
 import type { Socket } from "socket.io-client";
+import type { StageEvent } from "../Stage";
 
 const URGENT_MESSAGE_CODES = [ "WAIT", "INFO", "VIEW", "ERR", "NEW" ];
 
@@ -21,10 +22,22 @@ export class MessageQueue {
         return this.queue.length > 0;
     }
 
+    public get peek(): GameMessage | null {
+        return this.queue[0] ?? null;
+    }
+
     public constructor(consumer: IMessageConsumer, socket: Socket) {
         this.consumer = consumer;
         this.queue = [];
         socket.onAny((code: string, payload: any) => this.notify_socketMessage(code, payload));
+    }
+
+    public hasMessage(code: string): boolean {
+        return this.queue.some(m => m.code === code);
+    }
+
+    public hasEvent(type: string): boolean {
+        return this.queue.some(m => m.code === "EVENT" && JSON.parse(m.payload).type === type);
     }
 
     public next(): GameMessage | null {
@@ -41,10 +54,17 @@ export class MessageQueue {
         if (message.code === "ASK" || message.code === "WAIT") {
             this.queue = this.queue.filter(q => q.code !== "ASK");
         }
-        if (!message.urgent && (this.queue.length || this.consumer.busy)) {
-            this.queue.push(message);
-        } else {
+        if (message.urgent) {
             this.consumer.consumeMessage(message);
+        } else {
+            this.queue.push(message);
+            if (this.queue.length === 1) {
+                setTimeout(() => {
+                    if (!this.consumer.busy) {
+                        this.consumer.consumeMessage(this.next()!);
+                    }
+                }, 1); // Consume the queued message at the next opportunity but don't lock this flow
+            }
         }
     }
 };

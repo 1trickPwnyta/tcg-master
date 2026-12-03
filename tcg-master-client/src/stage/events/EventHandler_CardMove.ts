@@ -72,7 +72,7 @@ export class EventHandler_CardMove extends EventHandler {
                         card.perspective = Perspective.Opposing;
                     }
                     card.render();
-                } else if (this.context.stage.isMe(args.owner) && args.to === "hand" && (args.from === "deck" || args.from === "prizes")) {
+                } else if (!this.context.game.queue.hasEvent("card_move") && this.context.stage.isMe(args.owner) && args.to === "hand" && (args.from === "deck" || args.from === "prizes")) {
                     card = new StageObject(this.context.stage, "facedown");
                     card.element.addClass("card-draw");
                     card.element.addClass("card-draw-down");

@@ -100,7 +100,7 @@ export class Gameplay implements IMessageConsumer {
 
     private readonly socket;
     private stage: Stage;
-    private readonly events: MessageQueue;
+    public readonly queue: MessageQueue;
     private readonly messageProcessors: Map<string, MessageProcessor>;
     private readonly ui: UI;
     private _processing: number = 0;
@@ -119,7 +119,7 @@ export class Gameplay implements IMessageConsumer {
         this.ui = new UI();
 
         const context = { game: this, ui: this.ui, stage: this.stage };
-        this.events = new MessageQueue(this, this.socket);
+        this.queue = new MessageQueue(this, this.socket);
         this.promptProcessor = new MessageProcessor_Prompt(context);
         this.errorProcessor = new MessageProcessor_Error(context);
         this.addPromptPostProcessor(this.stage, false);
@@ -146,12 +146,11 @@ export class Gameplay implements IMessageConsumer {
                 this.socket.emit("SYNC");
             }
         }, 5000);
-        this.update();
     }
 
     private update() {
-        if (this.events.any && !this.busy) {
-            const next = this.events.next()!;
+        if (this.queue.any && !this.busy) {
+            const next = this.queue.next()!;
             this.consumeMessage(next);
         }
     }
