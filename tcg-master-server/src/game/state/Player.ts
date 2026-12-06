@@ -141,20 +141,19 @@ export class Player extends State {
     }
 
     public draw(amount: number = 1): boolean {
-        amount = Math.min(amount, this.deck.count);
         const cardsDrawn = [];
-        for (let i = 0; i < amount; i++) {
+        for (let i = 0; i < amount && this.deck.count; i++) {
             const card = this.deck.cards[this.deck.count - 1];
             this.hand.add(card);
             cardsDrawn.push(card);
         }
-        if (amount > 5) {
-            this.engine.send(this, "drew", amount, `card${amount > 1 ? "s" : ""}.`)
+        if (cardsDrawn.length > 5) {
+            this.engine.send(this, "drew", cardsDrawn.length, `card${cardsDrawn.length > 1 ? "s" : ""}.`)
         } else {
-            this.engine.sendTo(this.opponent, this, "drew", amount > 1 ? `${amount} cards` : "a card", ".")
+            this.engine.sendTo(this.opponent, this, "drew", cardsDrawn.length > 1 ? `${cardsDrawn.length} cards` : "a card", ".")
             this.engine.sendTo(this, "You drew", ...(cardsDrawn.length > 1 ? Client.getCardList(cardsDrawn) : cardsDrawn), ".");
         }
-
+        
         return cardsDrawn.length === amount;
     }
 

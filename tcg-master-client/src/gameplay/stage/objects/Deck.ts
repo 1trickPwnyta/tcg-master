@@ -63,6 +63,7 @@ export class Deck extends StageObject {
                         left: `${position.x}px`,
                         top: `${position.y}px`
                     }, 100, function() {
+                        card.remove();
                         if (i === size - 1) {
                             callback();
                         }

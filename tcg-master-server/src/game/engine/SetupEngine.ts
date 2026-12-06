@@ -12,11 +12,11 @@ import { CardDef } from "../../defs/CardDef.js";
 
 export class SetupEngine extends SubEngine {
     public update() {
-        if (this.state.players.find(p => p.deck.count === 0)) {
+        if (this.state.players.find(p => p.deck.count === 0 && p.hand.count === 0)) {
             this.engine.send("Starting game between", this.state.players[0], "and", this.state.players[1], ".");
             const deck1 = [
-                { def: DefDatabase.get<CardDef>("BaseSet.Zapdos"), count: 4 },
-                { def: DefDatabase.get<CardDef>("BaseSet.Voltorb"), count: 4 },
+                { def: DefDatabase.get<CardDef>("BaseSet.Zapdos"), count: 14 },
+                /*{ def: DefDatabase.get<CardDef>("BaseSet.Voltorb"), count: 4 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Electrode"), count: 4 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Doduo"), count: 1 },
                 { def: DefDatabase.get<CardDef>("BaseSet.ProfessorOak"), count: 4 },
@@ -33,7 +33,7 @@ export class SetupEngine extends SubEngine {
                 { def: DefDatabase.get<CardDef>("BaseSet.ScoopUp"), count: 1 },
                 { def: DefDatabase.get<CardDef>("BaseSet.FullHeal"), count: 1 },
                 { def: DefDatabase.get<CardDef>("BaseSet.GustOfWind"), count: 1 },
-                { def: DefDatabase.get<CardDef>("BaseSet.LightningEnergy"), count: 11 }
+                { def: DefDatabase.get<CardDef>("BaseSet.LightningEnergy"), count: 11 }*/
                 /*{ def: DefDatabase.get<CardDef>("BaseSet.Hitmonchan"), count: 4 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Electabuzz"), count: 3 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Farfetchd"), count: 2 },
@@ -95,6 +95,13 @@ export class SetupEngine extends SubEngine {
                 }
             }
             this.engine.game.update();
+        } else if (this.state.players.find(p => p.prizes.count < this.state.rules.prizes)) {
+            for (const player of this.state.players.filter(p => p.prizes.count < this.state.rules.prizes)) {
+                for (let i = 0; i < this.state.rules.prizes; i++) {
+                    player.prizes.add(player.deck.cards[0]);
+                }
+            }
+            this.engine.game.update();
         } else if (this.state.players.find(p => p.mulligans && !p.opponent.mulliganBonusUsed)) {
             this.engine.interrupts.interrupt(new InterruptAsync(this.engine, 
                 ...this.state.players.map((p): Interrupt | undefined => {
@@ -132,11 +139,6 @@ export class SetupEngine extends SubEngine {
                         .withCancelResolution(InterruptResolution.SkipBench)
                         .withArgs(p.hand.id, p.bench.id))));
             } else {
-                for (const player of this.state.players) {
-                    for (let i = 0; i < this.state.rules.prizes; i++) {
-                        player.prizes.add(player.deck.cards[0]);
-                    }
-                }
                 this.state.started = true;
                 this.engine.sendSync();
                 this.engine.sendEvent({
