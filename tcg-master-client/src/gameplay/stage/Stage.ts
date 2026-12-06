@@ -17,6 +17,8 @@ import type { GameContext } from "../GameContext";
 import { Renderer_Player } from "./renderers/Renderer_Player";
 import { EventHandler_Orientation } from "../events/EventHandler_Orientation";
 import { EventHandler_Status } from "../events/EventHandler_Status";
+import type { Deck } from "./objects/Deck";
+import { EventHandler_Shuffle } from "../events/EventHandler_Shuffle";
 
 export const STAGE_SIZE = new Vector(600, 600);
 export const CARD_SIZE = new Vector(72, 99);
@@ -40,6 +42,7 @@ export class Stage implements IMessagePostProcessor {
     public readonly context: GameContext;
     private readonly objects: StageObject[] = [];
     private cards: Card[] = [];
+    private readonly decks: Map<number, Deck> = new Map<number, Deck>();
     public freeze: boolean = false;
     public readonly once: boolean = false;
     public centerCard: CardState | null = null;
@@ -65,6 +68,7 @@ export class Stage implements IMessagePostProcessor {
         this.handlers.set("trainer", new EventHandler_Trainer(this.context));
         this.handlers.set("orientation", new EventHandler_Orientation(this.context));
         this.handlers.set("status", new EventHandler_Status(this.context));
+        this.handlers.set("shuffle", new EventHandler_Shuffle(this.context));
     }
 
     public onProcessed(_: GameMessage) {
@@ -158,6 +162,18 @@ export class Stage implements IMessagePostProcessor {
         this.cards.splice(this.cards.findIndex(c => c.id === card.id), 1);
     }
 
+    public getDeck(id: number): Deck | undefined {
+        return this.decks.get(id);
+    }
+
+    public addDeck(deck: Deck) {
+        this.decks.set(deck.player, deck);
+    }
+
+    public removeDeck(deck: Deck) {
+        this.decks.delete(deck.player);
+    }
+
     public incrementHand() {
         const hand = ++(this.context.state.players.opponent.hand as number);
         $("#stage .hand span").text(hand);
@@ -183,18 +199,10 @@ export class Stage implements IMessagePostProcessor {
         for (const object of this.objects.filter(o => !o.persistent)) {
             object.remove();
         }
-        this.cards = [];
         
         Renderer_Player.render(this.context, this.context.state.players.self, Perspective.Favoring);
         Renderer_Player.render(this.context, this.context.state.players.opponent, Perspective.Opposing);
-
-        if (this.centerCard) {
-            const card = new Card(this.context, this.centerCard);
-            card.position = STAGE_SIZE.half();
-            card.perspective = this.isMe(this.centerCard.owner_id) ? Perspective.Favoring : Perspective.Opposing;
-            card.render();
-        }
-
+        
         this.highlightTargets();
     }
 

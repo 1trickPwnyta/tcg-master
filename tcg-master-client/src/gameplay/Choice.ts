@@ -21,9 +21,15 @@ export class Choice {
         this.data = choice.data;
     }
 
-    public select() {
+    public select(next?: (choices: Choice[]) => void, error?: () => void) {
         if (this.context.state.choices?.some(c => c.type === this.type && c.option === this.option)) {
             this.context.send(`select ${this.option}`);
+            if (next) {
+                this.context.game.addPromptPostProcessor({ onProcessed: () => next(this.context.state.choices!) });
+            }
+            if (error) {
+                this.context.game.addErrorPostProcessor({ onProcessed: error });
+            }
         }
     }
 };

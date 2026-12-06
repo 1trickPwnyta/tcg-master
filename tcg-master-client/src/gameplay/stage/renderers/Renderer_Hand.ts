@@ -35,21 +35,15 @@ export class Renderer_Hand {
                     const cardButton = $("<div>", { class: "card" });
                     cardButton.css({ "background-image": `url("/card-images/${card.graphicPath}")` });
                     cardButton.on("click", () => {
-                        const select = (choices: Choice[]) => {
+                        const select = (choices: Choice[], error?: () => void) => {
                             const selectCardChoice = choices.find(c => c.target === card.id);
-                            selectCardChoice?.select();
+                            selectCardChoice?.select(undefined, error);
                         };
 
                         const playCardChoice = context.state.choices?.find(c => c.type === "play_card");
                         if (playCardChoice) {
-                            playCardChoice.select();
-                            context.game.addPromptPostProcessor({
-                                onProcessed: () => {
-                                    select(context.state.choices!);
-                                    context.game.addErrorPostProcessor({
-                                        onProcessed: () => context.sendCancel()
-                                    });
-                                }
+                            playCardChoice.select(() => {
+                                select(context.state.choices!, () => context.sendCancel());
                             });
                         } else if (context.state.choices) {
                             select(context.state.choices);

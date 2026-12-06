@@ -12,6 +12,7 @@ export enum TargetType {
     ,Attack = "attack"
     ,Retreat = "retreat"
     ,Power = "use_power"
+    ,DiscardTrainerPokemon = "discard_trainer_pokemon"
     ,AttackName = "attack_name"
 };
 

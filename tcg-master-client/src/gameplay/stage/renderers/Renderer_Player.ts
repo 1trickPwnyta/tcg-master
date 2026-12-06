@@ -12,7 +12,7 @@ export class Renderer_Player {
     public static render(context: GameContext, player: Player, perspective: Perspective) {
         Renderer_Active.render(context, player.active, perspective);
         Renderer_Bench.render(context, player.bench, perspective);
-        Renderer_Deck.render(context, player.deck, perspective);
+        Renderer_Deck.render(context, player.id, player.deck, perspective);
         Renderer_Discard.render(context, player.discard, perspective);
         Renderer_Prizes.render(context, player.prizes, perspective);
         Renderer_Hand.render(context, player.hand);

@@ -15,6 +15,7 @@ export type PokemonCardState = CardState & {
     attacks: { cost: string, name: string, damage?: string, text?: string }[];
     power?: { name: string, text: string };
     retreatCost: number;
+    isTrainerCardPokemon?: boolean;
 };
 
 export type Player = {

@@ -1,3 +1,4 @@
+import { ClientEventType } from "../../Client.js";
 import { Location } from "./Location.js";
 import { Serializable } from "./serializer.js";
 
@@ -10,6 +11,9 @@ export class Deck extends Location {
             this.cards[i] = this.cards[j];
             this.cards[j] = temp;
         }
-        this.engine.send(this.owner, "shuffled", this.owner.pronouns.possessive, "deck.");
+        this.engine.sendEvent({
+            type: ClientEventType.Shuffle,
+            args: { player: this.owner.id }
+        }, this.owner, "shuffled", this.owner.pronouns.possessive, "deck.")
     }
 }

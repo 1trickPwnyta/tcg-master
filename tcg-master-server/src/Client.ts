@@ -14,6 +14,7 @@ export enum ClientEventType {
     ,Trainer = "trainer"
     ,Orientation = "orientation"
     ,Status = "status"
+    ,Shuffle = "shuffle"
 };
 
 export type ClientEvent = {

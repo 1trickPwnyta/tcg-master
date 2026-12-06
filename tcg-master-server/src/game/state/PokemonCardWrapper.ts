@@ -6,11 +6,14 @@ import { GameEngine } from "../engine/GameEngine.js";
 import { Card } from "./Card.js";
 import { Location } from "./Location.js";
 import { PokemonCard } from "./PokemonCard.js";
-import { Serializable, Serialize } from "./serializer.js";
+import { ClientSerialize, Serializable, Serialize } from "./serializer.js";
 
 @Serializable()
 export class PokemonCardWrapper extends PokemonCard {
     private static nextId: number = 1000000000;
+
+    @ClientSerialize()
+    public readonly isTrainerCardPokemon: boolean = true;
 
     @Serialize()
     public readonly wrapped: Card;

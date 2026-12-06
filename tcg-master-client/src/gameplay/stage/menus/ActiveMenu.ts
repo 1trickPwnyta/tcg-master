@@ -1,15 +1,18 @@
 import $ from "jquery";
-import { FloatMenu, FloatMenuOption } from "./FloatMenu";
+import { FloatMenuOption } from "./FloatMenu";
 import type { GameContext } from "../../GameContext";
-import { PokemonMenuUtility } from "./PokemonMenuUtility";
+import { PokemonMenu } from "./PokemonMenu";
+import type { PokemonCard } from "../objects/PokemonCard";
 
-export class ActiveMenu extends FloatMenu {
+export class ActiveMenu extends PokemonMenu {
     public constructor(context: GameContext) {
         let options: FloatMenuOption[] = [];
 
+        const active = context.stage.getCard(context.state.players.self.active!.id) as PokemonCard;
+
         const attackChoice = context.state.choices?.find(c => c.type === "attack");
         if (attackChoice) {
-            const attacks = context.state.players.self.active!.attacks;
+            const attacks = active.state.attacks;
             options = [ ...options, ...attacks.map(a => {
                 const element = $("<div>");
                 const attackPanel = $("<div>", { class: "attack-panel" });
@@ -35,39 +38,21 @@ export class ActiveMenu extends FloatMenu {
                 }
 
                 return FloatMenuOption.fromElement(element, () => {
-                    attackChoice.select();
-                    context.game.addPromptPostProcessor({
-                        onProcessed: () => {
-                            const choice = context.state.choices!.find(c => c.type === "attack_name" && c.data.name === a.name);
-                            if (choice) {
-                                choice.select();
-                                context.game.addErrorPostProcessor({
-                                    onProcessed: () => context.sendCancel()
-                                });
-                            }
-                        }
+                    attackChoice.select(choices => {
+                        const choice = choices.find(c => c.type === "attack_name" && c.data.name === a.name);
+                        choice?.select(undefined, () => context.sendCancel());
                     });
                 });
             }) ];
         }
 
-        const active = context.state.players.self.active;
-        if (active) {
-            const powerOption = PokemonMenuUtility.makePowerOption(context, active);
-            if (powerOption) {
-                options.push(powerOption);
-            }
-        }
-
         const retreatChoice = context.state.choices?.find(c => c.type === "retreat");
         if (retreatChoice) {
-            options.push(FloatMenuOption.fromText(`Retreat ${Array.from({ length: context.state.players.self.active!.retreatCost }, () => "⚪").join("")}`, () => {
+            options.push(FloatMenuOption.fromText(`Retreat ${Array.from({ length: active.state.retreatCost }, () => "⚪").join("")}`, () => {
                 retreatChoice.select();
             }));
         }
 
-        options.push(FloatMenuOption.cancel(context));
-
-        super(context, options);
+        super(context, active, options);
     }
 };

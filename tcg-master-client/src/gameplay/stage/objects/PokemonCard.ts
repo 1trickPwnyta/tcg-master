@@ -1,9 +1,12 @@
 import { Vector } from "../math";
 import { StageObject } from "./StageObject";
-import { CARD_SIZE } from "../Stage";
+import { CARD_SIZE, STAGE_SIZE } from "../Stage";
 import type { PokemonCardState } from "../../state";
 import { Card } from "./Card";
 import type { GameContext } from "../../GameContext";
+import { ActiveMenu } from "../menus/ActiveMenu";
+import { CardinalDirection } from "../menus/FloatMenu";
+import { BenchMenu } from "../menus/BenchMenu";
 
 const CARD_OFFSET = 15;
 const CARD_ZINDEX = 100;
@@ -77,5 +80,23 @@ export class PokemonCard extends Card {
         counter.element.text(symbol);
         counter.element.attr("title", label);
         counter.render();
+    }
+
+    protected override onClick(): void {
+        const mainChoice = this.context.state.choices?.find(c => c.type === "play_card");
+        if (mainChoice) {
+            if (this.context.state.players.self.active?.id === this.id) {
+                const menu = new ActiveMenu(this.context);
+                menu.open(this.position.translate(-CARD_SIZE.x / 2 - 10, 0), CardinalDirection.Left);
+            }
+
+            if (this.context.state.players.self.bench.some((b: PokemonCardState) => b.id === this.id)) {
+                const menu = new BenchMenu(this.context, this as PokemonCard);
+                menu.open(
+                    this.position.translate((this.position.x < STAGE_SIZE.x / 2 ? 1 : -1) * (CARD_SIZE.x / 2 + 10), 0),
+                    this.position.x < STAGE_SIZE.x / 2 ? CardinalDirection.Right : CardinalDirection.Left
+                );
+            }
+        }
     }
 };

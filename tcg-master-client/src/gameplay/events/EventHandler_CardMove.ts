@@ -120,8 +120,6 @@ export class EventHandler_CardMove extends EventHandler {
                 card.render();
             }
 
-            card.persistent = true;
-
             const player = stage.getPlayer(args.owner);
             if (player) {
                 if (attachedFromCard) {
@@ -147,10 +145,7 @@ export class EventHandler_CardMove extends EventHandler {
                     player.deck--;
                 }
 
-                if (this.context.stage.centerCard?.id === args.mover.id) {
-                    this.context.stage.centerCard = null;
-                }
-
+                card.persistent = true;
                 stage.render();
             }
 
@@ -181,10 +176,6 @@ export class EventHandler_CardMove extends EventHandler {
                     } else if (args.to === "deck") {
                         player.deck++;
                     }
-                }
-
-                if (stage.centerCard?.id === args.mover.id) {
-                    stage.centerCard = null;
                 }
 
                 stage.render();

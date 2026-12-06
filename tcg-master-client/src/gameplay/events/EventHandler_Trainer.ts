@@ -27,11 +27,13 @@ export class EventHandler_Trainer extends EventHandler {
             top: `${STAGE_SIZE.half().y}px`
         }, 200, function() {
             stage.centerCard = args.trainer;
+            card.persistent = true;
             stage.render();
             setTimeout(() => {
                 callback();
+                card.persistent = false;
                 stage.render();
-            }, 1000);
+            }, 500);
         });
     }
 };

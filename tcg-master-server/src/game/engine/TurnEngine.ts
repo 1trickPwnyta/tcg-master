@@ -27,7 +27,7 @@ export class TurnEngine extends SubEngine {
         }
 
         if (player.pokemonInPlay.some(p => p instanceof PokemonCardWrapper)) {
-            choices.push(Choice.fromText(MenuOption.DiscardTrainerPokemon).withResolution(InterruptResolution.DiscardWrapper).withMode(ChoiceMode.None));
+            choices.push(Choice.fromText(MenuOption.DiscardTrainerPokemon).withResolution(InterruptResolution.DiscardWrapper).withType(TargetType.DiscardTrainerPokemon).withMode(ChoiceMode.None));
         }
 
         return [ ...choices, Choice.fromText(MenuOption.EndTurn).withResolution(InterruptResolution.EndTurn).withLabel("End turn").withMode(ChoiceMode.Button).withPriority(-1000) ];
