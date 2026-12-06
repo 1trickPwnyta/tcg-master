@@ -54,7 +54,9 @@ export class TurnEngine extends SubEngine {
             type: ClientEventType.Banner,
             args: { message: "Your turn" }
         });
-        player.draw();
+        if (!player.draw()) {
+            this.engine.end(player.opponent.id, player, "decked out.");
+        }
         this.engine.game.update();
     }
 
@@ -117,7 +119,7 @@ export class TurnEngine extends SubEngine {
     public update() {
         const playerWithNoPokemon = this.state.players.find(p => !p.activePokemon && !p.bench.count);
         if (playerWithNoPokemon) {
-            this.engine.end(this.state.players.find(p => p.id !== playerWithNoPokemon.id)!.id);
+            this.engine.end(playerWithNoPokemon.opponent.id, playerWithNoPokemon, "has no more Pokémon.");
             return;
         }
 

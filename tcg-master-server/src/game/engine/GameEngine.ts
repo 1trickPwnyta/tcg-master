@@ -81,10 +81,10 @@ export class GameEngine {
         return this.clients.find(c => c.player_id === player_id) ?? null;
     }
 
-    public end(winner_id: number) {
+    public end(winner_id: number, ...message: any[]) {
         this.game.interrupt = null;
         const winner = this.game.getPlayer(winner_id);
-        this.send(winner, "has no more prizes left.", winner, "wins!");
+        this.send(...message, winner, "wins!");
         this.sendEventTo(winner, {
             type: ClientEventType.Banner,
             args: { message: "You win.", permanent: true }

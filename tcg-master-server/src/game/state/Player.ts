@@ -140,15 +140,11 @@ export class Player extends State {
         this.deck = new Deck(id * 10 + 5, this.engine, this);
     }
 
-    public draw(amount: number = 1) {
-        const original = this.deck.count;
+    public draw(amount: number = 1): boolean {
         amount = Math.min(amount, this.deck.count);
         const cardsDrawn = [];
         for (let i = 0; i < amount; i++) {
             const card = this.deck.cards[this.deck.count - 1];
-            if (!card) {
-                debugger;
-            }
             this.hand.add(card);
             cardsDrawn.push(card);
         }
@@ -158,6 +154,8 @@ export class Player extends State {
             this.engine.sendTo(this.opponent, this, "drew", amount > 1 ? `${amount} cards` : "a card", ".")
             this.engine.sendTo(this, "You drew", ...(cardsDrawn.length > 1 ? Client.getCardList(cardsDrawn) : cardsDrawn), ".");
         }
+
+        return cardsDrawn.length === amount;
     }
 
     public takePrize() {
@@ -166,7 +164,7 @@ export class Player extends State {
         this.engine.sendTo(this.opponent, this, "took a prize.");
         this.engine.sendTo(this, "You took", card, "as a prize.");
         if (this.prizes.count <= 0) {
-            this.engine.end(this.id);
+            this.engine.end(this.id, this, "took all", this.pronouns.possessive, "prizes.");
         }
     }
 };
