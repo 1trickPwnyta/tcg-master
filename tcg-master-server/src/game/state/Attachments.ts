@@ -68,7 +68,7 @@ export class Attachments extends Location {
         }
     }
 
-    protected override get clientTag(): string | number | undefined {
+    public override get clientTag(): string | number | undefined {
         return this.pokemon.id;
     }
 
@@ -77,8 +77,8 @@ export class Attachments extends Location {
         this.pokemon_id = pokemon.id;
     }
 
-    public override add(card: Card, args?: { modifier: string, args: any }[] ) {
-        super.add(card);
+    public override add(card: Card, generateEvent: boolean = true, args?: { modifier: string, args: any }[] ) {
+        super.add(card, generateEvent);
         if (args) {
             this.args.push({ card: card.id, args: args });
         }
@@ -100,7 +100,7 @@ export class Attachments extends Location {
             const card = this.cards[0];
             const args = this.args.find(a => a.card === card.id);
             if (card != other.pokemon) {
-                other.add(card, args?.args);
+                other.add(card, true, args?.args);
             }
         }
     }

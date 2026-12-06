@@ -1,6 +1,7 @@
 import $ from "jquery";
 import { FloatMenu, FloatMenuOption } from "./FloatMenu";
 import type { GameContext } from "../../GameContext";
+import { PokemonMenuUtility } from "./PokemonMenuUtility";
 
 export class ActiveMenu extends FloatMenu {
     public constructor(context: GameContext) {
@@ -48,6 +49,14 @@ export class ActiveMenu extends FloatMenu {
                     });
                 });
             }) ];
+        }
+
+        const active = context.state.players.self.active;
+        if (active) {
+            const powerOption = PokemonMenuUtility.makePowerOption(context, active);
+            if (powerOption) {
+                options.push(powerOption);
+            }
         }
 
         const retreatChoice = context.state.choices?.find(c => c.type === "retreat");

@@ -34,7 +34,7 @@ export class PokemonPower_Buzzap extends PokemonPowerWorker {
 
     public override execute(context: PokemonPowerContext, pokemon: number, type: string) {
         const pokemonCard = context.engine.search.getCard(pokemon) as PokemonCard;
-        pokemonCard.attachments.add(context.card, [ { modifier: Modifier_Energy.name, args: { amount: 2, type: type } } ]);
+        pokemonCard.attachments.add(context.card, true, [ { modifier: Modifier_Energy.name, args: { amount: 2, type: type } } ]);
         context.card.knockOut(undefined, false);
     }
 };

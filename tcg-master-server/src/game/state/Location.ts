@@ -32,7 +32,7 @@ export class Location extends State {
         return this.cards.length;
     }
 
-    protected get clientTag(): string | number | undefined {
+    public get clientTag(): string | number | undefined {
         return this.id === this.owner.active.id ? "active"
             : this.id === this.owner.bench.id ? "bench"
             : this.id === this.owner.deck.id ? "deck"
@@ -42,7 +42,7 @@ export class Location extends State {
             : undefined;
     }
 
-    public add(card: Card) {
+    public add(card: Card, generateEvent: boolean = true) {
         if (card.location != this) {
             card.notify_premove(card.location ?? null, this);
             if (card.location) {
@@ -52,7 +52,7 @@ export class Location extends State {
             this.cards.push(card);
             const oldLocation = card.location;
             card.location = this;
-            if (oldLocation) {
+            if (generateEvent && oldLocation) {
                 this.engine.sendEvent({
                     type: ClientEventType.CardMove,
                     args: {

@@ -31,7 +31,7 @@ export class InterruptSync extends Interrupt {
     public type?: InterruptType;
 
     @Serialize()
-    public _prompt?: any[];
+    private _prompt?: any[];
 
     @Serialize()
     public _choices?: Choice[];
@@ -73,7 +73,7 @@ export class InterruptSync extends Interrupt {
     }
 
     public withPrompt(...parts: any[]): this {
-        this._prompt = parts;
+        this._prompt = parts.filter(p => p !== null && p !== undefined);
         return this;
     }
 

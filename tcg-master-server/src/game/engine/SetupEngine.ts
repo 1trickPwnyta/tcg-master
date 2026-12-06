@@ -15,7 +15,26 @@ export class SetupEngine extends SubEngine {
         if (this.state.players.find(p => p.deck.count === 0)) {
             this.engine.send("Starting game between", this.state.players[0], "and", this.state.players[1], ".");
             const deck1 = [
-                { def: DefDatabase.get<CardDef>("BaseSet.Hitmonchan"), count: 4 },
+                { def: DefDatabase.get<CardDef>("BaseSet.Zapdos"), count: 4 },
+                { def: DefDatabase.get<CardDef>("BaseSet.Voltorb"), count: 4 },
+                { def: DefDatabase.get<CardDef>("BaseSet.Electrode"), count: 4 },
+                { def: DefDatabase.get<CardDef>("BaseSet.Doduo"), count: 1 },
+                { def: DefDatabase.get<CardDef>("BaseSet.ProfessorOak"), count: 4 },
+                { def: DefDatabase.get<CardDef>("BaseSet.Bill"), count: 4 },
+                { def: DefDatabase.get<CardDef>("BaseSet.ComputerSearch"), count: 4 },
+                { def: DefDatabase.get<CardDef>("BaseSet.ItemFinder"), count: 4 },
+                { def: DefDatabase.get<CardDef>("BaseSet.PlusPower"), count: 3 },
+                { def: DefDatabase.get<CardDef>("BaseSet.Defender"), count: 3 },
+                { def: DefDatabase.get<CardDef>("BaseSet.Lass"), count: 3 },
+                { def: DefDatabase.get<CardDef>("BaseSet.Maintenance"), count: 3 },
+                { def: DefDatabase.get<CardDef>("BaseSet.PokemonTrader"), count: 2 },
+                { def: DefDatabase.get<CardDef>("BaseSet.EnergyRemoval"), count: 2 },
+                { def: DefDatabase.get<CardDef>("BaseSet.EnergyRetrieval"), count: 1 },
+                { def: DefDatabase.get<CardDef>("BaseSet.ScoopUp"), count: 1 },
+                { def: DefDatabase.get<CardDef>("BaseSet.FullHeal"), count: 1 },
+                { def: DefDatabase.get<CardDef>("BaseSet.GustOfWind"), count: 1 },
+                { def: DefDatabase.get<CardDef>("BaseSet.LightningEnergy"), count: 11 }
+                /*{ def: DefDatabase.get<CardDef>("BaseSet.Hitmonchan"), count: 4 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Electabuzz"), count: 3 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Farfetchd"), count: 2 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Doduo"), count: 2 },
@@ -32,7 +51,7 @@ export class SetupEngine extends SubEngine {
                 { def: DefDatabase.get<CardDef>("BaseSet.Lass"), count: 2 },
                 { def: DefDatabase.get<CardDef>("BaseSet.FightingEnergy"), count: 9 },
                 { def: DefDatabase.get<CardDef>("BaseSet.LightningEnergy"), count: 7 },
-                { def: DefDatabase.get<CardDef>("BaseSet.DoubleColorlessEnergy"), count: 2 }
+                { def: DefDatabase.get<CardDef>("BaseSet.DoubleColorlessEnergy"), count: 2 }*/
             ];
             const deck2 = [
                 { def: DefDatabase.get<CardDef>("BaseSet.Squirtle"), count: 4 },
@@ -83,7 +102,7 @@ export class SetupEngine extends SubEngine {
                     if (opponent.mulligans) {
                         return new InterruptSync(p)
                             .withPrompt("Will you draw additional cards?")
-                            .withChoices(Array.from({ length: opponent.mulligans }, (_, i) => Choice.fromText(`${i + 1} card${i > 0 ? "s" : ""}`, i + 1)))
+                            .withChoices(Array.from({ length: opponent.mulligans * 2 }, (_, i) => Choice.fromText(`${i + 1} card${i > 0 ? "s" : ""}`, i + 1)))
                             .withResolution(InterruptResolution.UseMulliganBonus)
                             .withCancelResolution(InterruptResolution.SkipMulliganBonus)
                             .withArgs(p.id);

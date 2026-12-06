@@ -17,13 +17,13 @@ export class Banner extends StageObject {
     public override render() {
         super.render();
         const This = this;
-        this.element.fadeTo(500, 1, function() {
+        this.element.fadeTo(250, 1, function() {
             setTimeout(() => {
-                This.element.fadeTo(500, 0, function() {
+                This.element.fadeTo(250, 0, function() {
                     if (!This.permanent) This.remove();
                     This.callback();
                 });
-            }, 1000);
+            }, 750);
         });
         
     }

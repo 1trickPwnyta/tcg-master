@@ -45,6 +45,9 @@ export class PokemonCard extends Card {
     private readonly attacks: { cost: string, name: string, damage?: string, text?: string }[];
 
     @ClientSerialize()
+    private readonly power?: { name: string, text: string };
+
+    @ClientSerialize()
     private readonly retreatCost: number;
 
     public get fullTokens(): any[] {
@@ -128,6 +131,9 @@ export class PokemonCard extends Card {
             damage: a.damageLabel,
             text: a.text
         }));
+        if (def.power?.workers.length) {
+            this.power = { name: def.power.name, text: def.power.text };
+        }
         this.retreatCost = def.retreat;
     }
 
@@ -159,7 +165,17 @@ export class PokemonCard extends Card {
     }
 
     public evolve(evolution: PokemonCard) {
-        this.location!.add(evolution);
+        this.engine.sendEvent({
+            type: ClientEventType.CardMove,
+            args: {
+                owner: this.owner_id,
+                mover: evolution,
+                from: evolution.location?.clientTag,
+                to: this.location?.clientTag,
+                evolving: this.id
+            }
+        });
+        this.location!.add(evolution, false);
         evolution.damage = this.damage;
         this.attachments.transfer(evolution.attachments);
         evolution.attachments.add(this);

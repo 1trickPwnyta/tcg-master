@@ -23,7 +23,7 @@ export class TurnEngine extends SubEngine {
         ];
 
         if (player.pokemonInPlay.some(p => p.def.power?.workers.length)) {
-            choices.push(Choice.fromText(MenuOption.PokemonPower).withResolution(InterruptResolution.UsePokemonPower).withMode(ChoiceMode.None));
+            choices.push(Choice.fromText(MenuOption.PokemonPower).withResolution(InterruptResolution.UsePokemonPower).withType(TargetType.Power).withMode(ChoiceMode.None));
         }
 
         if (player.pokemonInPlay.some(p => p instanceof PokemonCardWrapper)) {

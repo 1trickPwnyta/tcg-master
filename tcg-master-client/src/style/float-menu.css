@@ -30,6 +30,7 @@
 }
 
 .float-menu .attack-panel {
+    min-width: 160px;
     min-height: 40px;
     display: flex;
     flex-direction: row;
@@ -63,4 +64,8 @@
 .float-menu .attack-text {
     padding-top: 5px;
     font-size: 0.7em;
+}
+
+.float-menu .power-panel {
+    color: #f04e4e;
 }

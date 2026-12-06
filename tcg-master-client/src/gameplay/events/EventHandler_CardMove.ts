@@ -10,7 +10,7 @@ import { Card } from "../stage/objects/Card";
 export type Location = "active" | "bench" | "discard" | "deck" | "prizes" | "hand" | number | undefined;
 
 export class EventHandler_CardMove extends EventHandler {
-    public override onEvent(args: { owner: number, mover: CardState, from: Location, to: Location }, callback: () => void) {
+    public override onEvent(args: { owner: number, mover: CardState, from: Location, to: Location, evolving?: number }, callback: () => void) {
         const cardFromHand = this.context.stage.hand.children().filter(function() {
             return $(this).prop("card_id") === args.mover.id;
         });
@@ -20,6 +20,9 @@ export class EventHandler_CardMove extends EventHandler {
         if (typeof args.to === "number") {
             attachedToCard = this.context.stage.getCard(args.to) as PokemonCard | undefined;
             targetPosition = attachedToCard?.position;
+        } else if (args.evolving) {
+            const target = this.context.stage.getCard(args.evolving) as PokemonCard | undefined;
+            targetPosition = target?.position;
         } else {
             switch (args.to) {
                 case "active": targetPosition = ACTIVE_POSITION; break;
@@ -65,7 +68,7 @@ export class EventHandler_CardMove extends EventHandler {
 
             let card = this.context.stage.getCard(args.mover.id) as StageObject;
             if (!card) {
-                if (typeof args.to === "number" || args.to === "discard" || args.to === "active" || args.to === "bench") {
+                if (typeof args.to === "number" || args.evolving || args.to === "discard" || args.to === "active" || args.to === "bench") {
                     card = new Card(this.context, args.mover);
                     card.position = sourcePosition;
                     if (!this.context.stage.isMe(args.owner)) {

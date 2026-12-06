@@ -1,10 +1,17 @@
 import type { GameContext } from "../../GameContext";
+import type { PokemonCardState } from "../../state";
 import type { Card } from "../objects/Card";
 import { FloatMenu, FloatMenuOption } from "./FloatMenu";
+import { PokemonMenuUtility } from "./PokemonMenuUtility";
 
 export class BenchMenu extends FloatMenu {
     public constructor(context: GameContext, benchedCard: Card) {
         let options: FloatMenuOption[] = [];
+
+        const powerOption = PokemonMenuUtility.makePowerOption(context, benchedCard.state as PokemonCardState);
+        if (powerOption) {
+            options.push(powerOption);
+        }
 
         const retreatChoice = context.state.choices?.find(c => c.type === "retreat");
         if (retreatChoice) {

@@ -11,6 +11,7 @@ export enum TargetType {
      PlayCard = "play_card"
     ,Attack = "attack"
     ,Retreat = "retreat"
+    ,Power = "use_power"
     ,AttackName = "attack_name"
 };
 

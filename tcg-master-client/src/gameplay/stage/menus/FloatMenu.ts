@@ -47,7 +47,7 @@ export class FloatMenuOption {
 };
 
 export class FloatMenu {
-    private readonly context: GameContext;
+    protected readonly context: GameContext;
     private readonly options: FloatMenuOption[];
     public readonly element: JQuery<HTMLElement>;
     private readonly cancelOnClickOutside: boolean;
