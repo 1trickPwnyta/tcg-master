@@ -59,6 +59,10 @@ export class Client_Human extends Client {
 
     public override start() {
         this.socket.emit("START");
+        this.sendEvent({
+            type: ClientEventType.Banner,
+            args: { message: `vs. ${this.player!.opponent.name}` }
+        });
     }
 
     public override sync() {

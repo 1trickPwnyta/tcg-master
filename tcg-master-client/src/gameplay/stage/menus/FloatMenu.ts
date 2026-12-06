@@ -51,6 +51,7 @@ export class FloatMenu {
     private readonly options: FloatMenuOption[];
     public readonly element: JQuery<HTMLElement>;
     private readonly cancelOnClickOutside: boolean;
+    private onCloseActions: (() => void)[] = [];
 
     public constructor(context: GameContext, options: FloatMenuOption[], cancelOnClickOutside: boolean = false) {
         this.context = context;
@@ -107,7 +108,14 @@ export class FloatMenu {
             This.element.remove();
             if (cancel) This.context.sendCancel();
             This.context.stage.unregisterFloatMenu(This);
+            for (const action of This.onCloseActions) {
+                action();
+            }
         });
+    }
+
+    public onClose(action: () => void) {
+        this.onCloseActions.push(action);
     }
 
     public onClickOutside() {

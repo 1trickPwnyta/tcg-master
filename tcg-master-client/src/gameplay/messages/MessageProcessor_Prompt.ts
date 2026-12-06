@@ -37,6 +37,7 @@ export class MessageProcessor_Prompt extends MessageProcessor {
             if (menuChoices.length) {
                 const choose = $("<button>").text("Choose...");
                 const openMenu = () => {
+                    choose.attr("disabled", "true");
                     const menu = new FloatMenu(this.context.stage.context, nonTargetChoices.map(c => FloatMenuOption.fromHtml(UI.detokenize(c.parts), () => {
                         c.select();
                     })));
@@ -46,6 +47,9 @@ export class MessageProcessor_Prompt extends MessageProcessor {
                     x = Math.max(rect.left, x);
                     x = (x - rect.left) / rect.width * STAGE_SIZE.x;
                     menu.open(new Vector(x, STAGE_SIZE.y));
+                    menu.onClose(() => {
+                        choose.removeAttr("disabled");
+                    });
                 };
                 choose.on("click", openMenu);
                 $("#instruction").append(choose);
