@@ -25,7 +25,7 @@ export class PokemonCard extends Card {
         this.damageCounters = new StageObject(context.stage, "counters");
         this.damageCounters.neverFlip = true;
         this.damageCounters.element.css({ visibility: "hidden" });
-        this.attachments = state.attachments.cards.map(c => new Card(context, c));
+        this.attachments = state.attachments?.cards.map(c => new Card(context, c)) ?? [];
         for (let i = this.attachments.length - 1; i >= 0; i--) {
             this.element.append(this.attachments[i].element);
             this.attachments[i].position = new Vector(CARD_SIZE.x / 2, CARD_SIZE.y / 2 - CARD_OFFSET * (i + 1));

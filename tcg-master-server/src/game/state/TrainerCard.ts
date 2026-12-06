@@ -85,7 +85,7 @@ export class TrainerCard extends Card {
     }
 
     public override notify_postmove(_oldLocation: Location | null, newLocation: Location): void {
-        if (newLocation == this.owner.active || newLocation == this.owner.bench) {
+        if (newLocation.inPlay) {
             if (this.def.wrapper) {
                 const wrapper = new PokemonCardWrapper(this.engine, this.def.wrapper, this);
                 newLocation.cards.splice(newLocation.cards.indexOf(this), 1);

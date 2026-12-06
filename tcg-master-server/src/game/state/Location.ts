@@ -45,7 +45,7 @@ export class Location extends State {
     public add(card: Card, generateEvent: boolean = true) {
         if (card.location != this) {
             card.notify_premove(card.location ?? null, this);
-            if (card.location) {
+            if (card.location && card.location.cards.includes(card)) {
                 card.location.cards.splice(card.location.cards.indexOf(card), 1);
                 card.location.notify_removed(card);
             }

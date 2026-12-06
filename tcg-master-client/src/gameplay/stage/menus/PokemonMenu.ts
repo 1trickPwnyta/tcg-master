@@ -20,7 +20,7 @@ export abstract class PokemonMenu extends FloatMenu {
         }
 
         const discardTrainerCardPokemonChoice = context.state.choices?.find(c => c.type === "discard_trainer_pokemon");
-        if (discardTrainerCardPokemonChoice && card.state.isTrainerCardPokemon) {
+        if (discardTrainerCardPokemonChoice && card.state.isWrapper) {
             allOptions.push(FloatMenuOption.fromText(`Discard ${card.name}`, () => {
                 discardTrainerCardPokemonChoice.select(choices => {
                     const choice = choices.find(c => c.target === card.id);

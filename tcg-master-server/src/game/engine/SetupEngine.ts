@@ -15,6 +15,7 @@ export class SetupEngine extends SubEngine {
         if (this.state.players.find(p => p.deck.count === 0)) {
             this.engine.send("Starting game between", this.state.players[0], "and", this.state.players[1], ".");
             const deck1 = [
+                { def: DefDatabase.get<CardDef>("BaseSet.ClefairyDoll"), count: 400 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Zapdos"), count: 4 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Voltorb"), count: 4 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Electrode"), count: 4 },
@@ -154,7 +155,7 @@ export class SetupEngine extends SubEngine {
     public setupDraw(player: Player, mulligans: number = 0): number | null {
         player.draw(7);
         if (player.hand.basicPokemon.length) {
-            if (!player.hand.cards.some(c => c instanceof PokemonCard)) {
+            if (!player.hand.cards.some(c => c instanceof PokemonCard && c.def.stage === "basic")) {
                 this.engine.interrupts.interrupt(new InterruptSync(player)
                     .withPrompt("The only basic Pokémon in your hand are Trainer cards. Do you want to take a mulligan?")
                     .withChoices([ Choice.Yes, Choice.No ])

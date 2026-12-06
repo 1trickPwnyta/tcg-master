@@ -13,7 +13,7 @@ export class PokemonCardWrapper extends PokemonCard {
     private static nextId: number = 1000000000;
 
     @ClientSerialize()
-    public readonly isTrainerCardPokemon: boolean = true;
+    public readonly isWrapper: boolean = true;
 
     @Serialize()
     public readonly wrapped: Card;
@@ -29,10 +29,9 @@ export class PokemonCardWrapper extends PokemonCard {
 
     public override notify_postmove(_oldLocation: Location, newLocation: Location): void {
         if (!this.inPlay) {
-            newLocation.add(this.wrapped);
             newLocation.cards.splice(newLocation.cards.indexOf(this), 1);
+            newLocation.add(this.wrapped, false);
         }
-        this.wrapped.location = newLocation;
     }
 
     public override cantAttackReason(): string | null {
