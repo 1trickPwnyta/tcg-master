@@ -15,7 +15,6 @@ export class SetupEngine extends SubEngine {
         if (this.state.players.find(p => p.deck.count === 0)) {
             this.engine.send("Starting game between", this.state.players[0], "and", this.state.players[1], ".");
             const deck1 = [
-                { def: DefDatabase.get<CardDef>("BaseSet.ClefairyDoll"), count: 400 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Zapdos"), count: 4 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Voltorb"), count: 4 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Electrode"), count: 4 },
