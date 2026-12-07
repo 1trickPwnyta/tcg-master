@@ -1,7 +1,7 @@
 #stage {
     background-color: #212121;
-    width: 600px;
-    height: 600px;
+    width: 900px;
+    height: 707px;
     overflow: hidden;
     position: relative;
 }
@@ -85,14 +85,15 @@
 }
 
 #stage .counters {
-    width: 24px;
-    height: 24px;
+    width: 3%;
+    aspect-ratio: 1;
     background-color: #00000099;
     color: #dedede;
     border-radius: 50%;
     display: flex;
     justify-content: center;
     align-items: center;
+    font-size: 120%;
 }
 
 #stage .damage {

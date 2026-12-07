@@ -1,6 +1,6 @@
 import { Vector } from "../math";
 import { StageObject } from "./StageObject";
-import { CARD_SIZE, STAGE_SIZE } from "../Stage";
+import { CARD_OFFSET, CARD_SIZE, STAGE_SIZE } from "../Stage";
 import type { PokemonCardState } from "../../state";
 import { Card } from "./Card";
 import type { GameContext } from "../../GameContext";
@@ -8,7 +8,6 @@ import { ActiveMenu } from "../menus/ActiveMenu";
 import { CardinalDirection } from "../menus/FloatMenu";
 import { BenchMenu } from "../menus/BenchMenu";
 
-const CARD_OFFSET = 15;
 const CARD_ZINDEX = 100;
 
 export class PokemonCard extends Card {

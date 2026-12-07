@@ -20,10 +20,11 @@ import { EventHandler_Status } from "../events/EventHandler_Status";
 import type { Deck } from "./objects/Deck";
 import { EventHandler_Shuffle } from "../events/EventHandler_Shuffle";
 
-export const STAGE_SIZE = new Vector(600, 600);
-export const CARD_SIZE = new Vector(72, 99);
+export const STAGE_SIZE = new Vector(900, 710);
+export const CARD_SIZE = new Vector(96, 132);
+export const CARD_OFFSET = CARD_SIZE.y * 0.15;
 export const ACTIVE_POSITION = new Vector(STAGE_SIZE.x / 2, STAGE_SIZE.y * 2 / 3);
-export const BENCH_POSITION = new Vector(STAGE_SIZE.x / 2, STAGE_SIZE.y * 9 / 10);
+export const BENCH_POSITION = new Vector(STAGE_SIZE.x / 2, STAGE_SIZE.y * 22 / 25);
 export const BENCH_OFFSET = STAGE_SIZE.x / 7;
 export const DECK_POSITION = new Vector(STAGE_SIZE.x * 31 / 40, STAGE_SIZE.y * 7 / 11);
 export const DISCARD_POSITION = new Vector(STAGE_SIZE.x * 11 / 12, STAGE_SIZE.y * 31 / 44);

@@ -15,8 +15,8 @@ export class SetupEngine extends SubEngine {
         if (this.state.players.find(p => p.deck.count === 0 && p.hand.count === 0)) {
             this.engine.send("Starting game between", this.state.players[0], "and", this.state.players[1], ".");
             const deck1 = [
-                { def: DefDatabase.get<CardDef>("BaseSet.Zapdos"), count: 14 },
-                /*{ def: DefDatabase.get<CardDef>("BaseSet.Voltorb"), count: 4 },
+                { def: DefDatabase.get<CardDef>("BaseSet.Zapdos"), count: 4 },
+                { def: DefDatabase.get<CardDef>("BaseSet.Voltorb"), count: 4 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Electrode"), count: 4 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Doduo"), count: 1 },
                 { def: DefDatabase.get<CardDef>("BaseSet.ProfessorOak"), count: 4 },
@@ -33,7 +33,7 @@ export class SetupEngine extends SubEngine {
                 { def: DefDatabase.get<CardDef>("BaseSet.ScoopUp"), count: 1 },
                 { def: DefDatabase.get<CardDef>("BaseSet.FullHeal"), count: 1 },
                 { def: DefDatabase.get<CardDef>("BaseSet.GustOfWind"), count: 1 },
-                { def: DefDatabase.get<CardDef>("BaseSet.LightningEnergy"), count: 11 }*/
+                { def: DefDatabase.get<CardDef>("BaseSet.LightningEnergy"), count: 11 }
                 /*{ def: DefDatabase.get<CardDef>("BaseSet.Hitmonchan"), count: 4 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Electabuzz"), count: 3 },
                 { def: DefDatabase.get<CardDef>("BaseSet.Farfetchd"), count: 2 },

@@ -111,6 +111,8 @@
     background-color: #444444;
     padding: 10px;
     align-self: stretch;
+    max-height: 300px;
+    overflow: scroll;
 }
 
 #controls #choices {
