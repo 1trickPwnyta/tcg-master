@@ -1,5 +1,6 @@
 import { EnergyTypeDef } from "../../defs/EnergyTypeDef.js";
 import { GameEngine } from "../engine/GameEngine.js";
+import { MainEngine } from "../engine/MainEngine.js";
 import { Card } from "./Card.js";
 import { EnergyCard } from "./EnergyCard.js";
 import { Location } from "./Location.js";
@@ -72,7 +73,7 @@ export class Attachments extends Location {
         return this.pokemon.id;
     }
 
-    public constructor(id: number, engine: GameEngine, owner: Player, pokemon: PokemonCard) {
+    public constructor(id: number, engine: MainEngine, owner: Player, pokemon: PokemonCard) {
         super(id, engine, owner);
         this.pokemon_id = pokemon.id;
     }

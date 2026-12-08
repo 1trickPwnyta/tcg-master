@@ -40,8 +40,9 @@ export class InterruptEngine extends SubEngine {
             if (resolved) {
                 this.close(interrupt.id!);
             }
-            this.engine.game.getPlayer(player_id).menus++;
-            this.engine.getClient(player_id)?.wait();
+            const player = this.engine.game.getPlayer(player_id);
+            player.menus++;
+            this.engine.sendWait(player);
             this.engine.game.update();
         } else {
             throw new Error(`No interrupt found for player ${player_id}.`)

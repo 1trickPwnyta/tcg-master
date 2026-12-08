@@ -11,8 +11,8 @@ import { ChoiceMode } from "./game/state/interrupts/Choice.js";
 export class Client_Human extends Client {
     public readonly socket: Socket;
 
-    public constructor(name: string, socket: Socket) {
-        super(name);
+    public constructor(user_id: number, name: string, socket: Socket) {
+        super(user_id, name);
         this.socket = socket;
         this.socket.emit("NEW");
 

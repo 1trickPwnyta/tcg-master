@@ -1,6 +1,7 @@
 import { ClientEventType } from "../../Client.js";
 import { AttackResult } from "../attacks/AttackContext.js";
 import { GameEngine } from "../engine/GameEngine.js";
+import { MainEngine } from "../engine/MainEngine.js";
 import { Interrupt, InterruptSync } from "./interrupts/Interrupt.js";
 import { Player } from "./Player.js";
 import { PokemonCard } from "./PokemonCard.js";
@@ -10,6 +11,9 @@ import { Turn } from "./Turn.js";
 
 @Serializable()
 export class Game extends State {
+    @Serialize()
+    public readonly id: number;
+
     @Serialize()
     public started: boolean = false;
 
@@ -43,8 +47,9 @@ export class Game extends State {
     @Serialize()
     public attackResult?: AttackResult;
 
-    public constructor(engine: GameEngine, rules: { prizes: number }) {
+    public constructor(id: number, engine: GameEngine, rules: { prizes: number }) {
         super(0, engine);
+        this.id = id;
         this.rules = rules;
         this.nextInterrupt_id = 1000;
     }
@@ -107,7 +112,7 @@ export class Game extends State {
         return hash >>> 0;
     }
 
-    public clone(engine: GameEngine): Game {
+    public clone(engine: MainEngine): Game {
         const json = JSON.stringify(this, SerializationReplace);
         const raw = JSON.parse(json);
         const hydrated = SerializationHydrate(raw, engine);

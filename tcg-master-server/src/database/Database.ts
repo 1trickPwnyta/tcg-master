@@ -1,0 +1,28 @@
+import { Game } from "../game/state/Game.js";
+
+export type User = {
+    id: number,
+    display_name: string,
+    token: string,
+    games: number[]
+};
+
+export type SavedGame = {
+    id: number,
+    players: User[],
+    state: string
+};
+
+export abstract class Database {
+    public abstract authenticate(username: string): User | null;
+
+    public abstract authenticateToken(token: string): User | null;
+
+    public abstract getUser(id: number): User | null;
+
+    public abstract getGame(id: number): SavedGame | null;
+
+    public abstract newGame(player1: User | null, player2: User | null, rules?: { prizes: number }): SavedGame;
+
+    public abstract saveGame(game: Game): void;
+}

@@ -1,5 +1,7 @@
+import type { User } from "./auth";
+
 export class Storage {
-    public static get User(): { name: string } | undefined {
+    public static get User(): User | undefined {
         if (localStorage.user) {
             return JSON.parse(localStorage.user);
         } else {
@@ -7,7 +9,7 @@ export class Storage {
         }
     }
 
-    public static set User(user: { name: string }) {
+    public static set User(user: User) {
         localStorage.user = JSON.stringify(user);
     }
 };

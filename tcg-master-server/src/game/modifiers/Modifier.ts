@@ -1,13 +1,13 @@
 import { EnergyTypeDef } from "../../defs/EnergyTypeDef.js";
 import { Attack } from "../attacks/Attack.js";
 import { AttackContext } from "../attacks/AttackContext.js";
-import { GameEngine } from "../engine/GameEngine.js";
+import { MainEngine } from "../engine/MainEngine.js";
 import { EnergyCard } from "../state/EnergyCard.js";
 import { Player } from "../state/Player.js";
 import { DamageContext, PokemonCard } from "../state/PokemonCard.js";
 
 export type ModifierContext = {
-    engine: GameEngine;
+    engine: MainEngine;
     owner: Player;
     card: PokemonCard;
 };

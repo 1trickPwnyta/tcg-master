@@ -1,10 +1,10 @@
 import { Game } from "../state/Game.js";
-import { GameEngine } from "./GameEngine.js";
+import { MainEngine } from "./MainEngine.js";
 
 export abstract class SubEngine {
-    protected readonly engine: GameEngine;
+    protected readonly engine: MainEngine;
     
-    public constructor(game: GameEngine) {
+    public constructor(game: MainEngine) {
         this.engine = game;
     }
 

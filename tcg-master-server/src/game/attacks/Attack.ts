@@ -5,7 +5,6 @@ import { EnergyTypeDef } from "../../defs/EnergyTypeDef.js";
 import { AttackComp } from "./comps/AttackComp.js";
 import { IAttackData } from "../../defs/IDefData.js";
 import { DefDatabase } from "../../defs/DefDatabase.js";
-import { GameEngine } from "../engine/GameEngine.js";
 import { AcceptanceReport } from "../../AcceptanceReport.js";
 import { EnergyCost } from "./EnergyCost.js";
 import { AttackContext, AttackResult } from "./AttackContext.js";
@@ -13,6 +12,7 @@ import { Interrupt } from "../state/interrupts/Interrupt.js";
 import { IToken } from "../../IToken.js";
 import { Def } from "../../defs/Def.js";
 import { ClientEventType } from "../../Client.js";
+import { MainEngine } from "../engine/MainEngine.js";
 
 const __dirname = import.meta.dirname;
 
@@ -63,7 +63,7 @@ export class Attack implements ITargetable {
         }
     }
 
-    public canUse(engine: GameEngine): AcceptanceReport {
+    public canUse(engine: MainEngine): AcceptanceReport {
         let cost = [ ...this.cost ];
         const pokemon = engine.game.activePokemon;
         for (const modifier of pokemon.modifiers) {
@@ -87,7 +87,7 @@ export class Attack implements ITargetable {
         return AcceptanceReport.Accepted;
     }
 
-    public validateTargets(engine: GameEngine, ...targets: (number | string)[]): Interrupt | null {
+    public validateTargets(engine: MainEngine, ...targets: (number | string)[]): Interrupt | null {
         const context = new AttackContext(engine, this, this.damage, ...targets);
         for (const comp of this.comps) {
             const interrupt = comp.validateTargets(context);
@@ -99,7 +99,7 @@ export class Attack implements ITargetable {
         return null;
     }
 
-    public execute(engine: GameEngine, ...targets: (number | string)[]): AttackResult | undefined {
+    public execute(engine: MainEngine, ...targets: (number | string)[]): AttackResult | undefined {
         const pokemon = engine.game.activePokemon;
         engine.game.turn!.phase = "attack";
         engine.showcase(pokemon);

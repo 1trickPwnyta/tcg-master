@@ -1,16 +1,16 @@
-import { GameEngine } from "../engine/GameEngine.js";
+import { MainEngine } from "../engine/MainEngine.js";
 import { Card } from "../state/Card.js";
 import { Player } from "../state/Player.js";
 import { TrainerCard } from "../state/TrainerCard.js";
 
 export class TrainerContext {
-    public readonly engine: GameEngine;
+    public readonly engine: MainEngine;
     public readonly player: Player;
     public readonly card: TrainerCard;
     private _targets?: (number | string)[];
     public readonly targets: (number | string | null)[];
 
-    public constructor(engine: GameEngine, card: TrainerCard, ...targets: (number | string)[]) {
+    public constructor(engine: MainEngine, card: TrainerCard, ...targets: (number | string)[]) {
         this.engine = engine;
         this.player = engine.game.activePlayer;
         this.card = card;

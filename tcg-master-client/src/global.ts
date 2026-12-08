@@ -5,6 +5,7 @@ import { Storage } from "./storage";
 import { io } from "socket.io-client";
 import config from "../config.json" with { type: "json" };
 import { PvP } from "./pvp";
+import { authenticate } from "./auth";
 
 declare global {
     var submitName: (e: Event) => void;
@@ -13,17 +14,18 @@ declare global {
     var formSubmit: (e: Event) => void;
 }
 
-globalThis.submitName = (e: Event) => {
+globalThis.submitName = async (e: Event) => {
     e.preventDefault();
     const input = $("#name-input");
     const name = input.val() as string;
-    const user = {
-        name: name
-    };
-    Storage.User = user;
-    $("#name-dialog").css("opacity", 0);
-    $("#hi").fadeTo(500, 0);
-    $("#thanks").fadeTo(500, 1, function() { setTimeout(() => UI.switchToApp($("#main-menu")), 1000) });
+    const authenticated = await authenticate(name);
+    if (authenticated) {
+        $("#name-dialog").css("opacity", 0);
+        $("#hi").fadeTo(500, 0);
+        $("#thanks").fadeTo(500, 1, function() { setTimeout(() => UI.switchToApp($("#main-menu")), 1000) });
+    } else {
+        alert("Invalid name.");
+    }
 };
 
 globalThis.newGameCom = () => {
@@ -36,7 +38,7 @@ globalThis.newGameCom = () => {
     });
     socket.on("START", () => Gameplay.start(socket));
     socket.emit("START", {
-        name: Storage.User!.name,
+        auth: Storage.User!.token,
         opponent: "com"
     });
 });

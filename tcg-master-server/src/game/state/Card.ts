@@ -1,11 +1,11 @@
 import { CardDef } from "../../defs/CardDef.js";
 import { DefDatabase } from "../../defs/DefDatabase.js";
 import { IToken } from "../../IToken.js";
-import { GameEngine } from "../engine/GameEngine.js";
+import { MainEngine } from "../engine/MainEngine.js";
 import { ITargetable } from "./interrupts/Choice.js";
 import { Location } from "./Location.js";
 import { Player } from "./Player.js";
-import { ClientSerialize, ClientSerializeProxy, Serializable, Serialize } from "./serializer.js";
+import { ClientSerialize, Serializable, Serialize } from "./serializer.js";
 import { State } from "./State.js";
 
 @Serializable()
@@ -67,7 +67,7 @@ export abstract class Card extends State implements ITargetable {
         return [ this.def_name ];
     }
 
-    public constructor(id: number, engine: GameEngine, def: CardDef, owner: Player) {
+    public constructor(id: number, engine: MainEngine, def: CardDef, owner: Player) {
         super(id, engine);
         this.def_name = def.name;
         this.owner_id = owner.id;

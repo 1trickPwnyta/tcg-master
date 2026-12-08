@@ -3,14 +3,14 @@ import "./global";
 import "./text";
 import "./commands";
 import { UI } from "./ui";
-import { Storage } from "./storage";
 import { Gameplay } from "./gameplay/Gameplay";
+import { authenticate } from "./auth";
 
 $(document).on("click", function(event) {
     Gameplay.instance?.onAnywhereClick(event);
 });
 
-if (Storage.User) {
+if (await authenticate()) {
     UI.switchToApp($("#main-menu"));
 } else {
     $("#hi").fadeTo(500, 1);

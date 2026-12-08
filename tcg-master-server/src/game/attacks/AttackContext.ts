@@ -3,11 +3,11 @@ import { DefDatabase } from "../../defs/DefDatabase.js";
 import { EffectDef } from "../../defs/EffectDef.js";
 import { StatusDef } from "../../defs/StatusDef.js";
 import { EffectContext } from "../effects/EffectWorker.js";
-import { GameEngine } from "../engine/GameEngine.js";
 import { Card } from "../state/Card.js";
 import { PokemonCard } from "../state/PokemonCard.js";
 import { Serializable, Serialize } from "../state/serializer.js";
 import { Attack } from "./Attack.js";
+import { MainEngine } from "../engine/MainEngine.js";
 
 @Serializable()
 export class StatusContext {
@@ -35,7 +35,7 @@ export type AttackResult = {
 };
 
 export class AttackContext {
-    public readonly engine: GameEngine;
+    public readonly engine: MainEngine;
     public readonly attack: Attack;
     public damage_attacker: number = 0;
     public damage_defender: number;
@@ -58,7 +58,7 @@ export class AttackContext {
         return this._finalDamage ?? 0;
     }
 
-    public constructor(engine: GameEngine, attack: Attack, damage: number, ...targets: (number | string)[]) {
+    public constructor(engine: MainEngine, attack: Attack, damage: number, ...targets: (number | string)[]) {
         this.engine = engine;
         this.attack = attack;
         this.damage_defender = damage;

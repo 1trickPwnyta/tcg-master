@@ -1,0 +1,33 @@
+import config from "../config.json" with { type: "json" };
+import { Storage } from "./storage";
+
+export type User = {
+    id: number;
+    display_name: string;
+    token: string;
+};
+
+export async function authenticate(username?: string): Promise<boolean> {
+    let payload;
+
+    if (username) {
+        payload = { username: username };
+    } else if (Storage.User) {
+        payload = { token: Storage.User.token };
+    } else {
+        return false;
+    }
+
+    const response = await fetch(`${config.server}/authenticate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    });
+
+    if (response.status === 200) {
+        Storage.User = await response.json();
+        return true;
+    } else {
+        return false;
+    }
+};

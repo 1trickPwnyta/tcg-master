@@ -3,6 +3,7 @@ import { PokemonCardDef } from "../../defs/PokemonCardDef.js";
 import { StatusDef } from "../../defs/StatusDef.js";
 import { IToken } from "../../IToken.js";
 import { GameEngine } from "../engine/GameEngine.js";
+import { MainEngine } from "../engine/MainEngine.js";
 import { Card } from "./Card.js";
 import { Location } from "./Location.js";
 import { PokemonCard } from "./PokemonCard.js";
@@ -22,7 +23,7 @@ export class PokemonCardWrapper extends PokemonCard {
         return this.wrapped.token;
     }
 
-    public constructor(engine: GameEngine, def: PokemonCardDef, wrapped: Card) {
+    public constructor(engine: MainEngine, def: PokemonCardDef, wrapped: Card) {
         super(PokemonCardWrapper.nextId++, engine, def, wrapped.owner);
         this.wrapped = wrapped;
     }

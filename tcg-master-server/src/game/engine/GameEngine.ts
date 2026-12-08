@@ -1,61 +1,56 @@
 import { Client_AI } from "../../ai/Client_AI.js";
 import { Game as Game } from "../state/Game.js";
-import { Interrupt, InterruptAsync, InterruptSync } from "../state/interrupts/Interrupt.js";
 import { Player } from "../state/Player.js";
 import { Client, ClientEvent, ClientEventType } from "../../Client.js";
-import { SetupEngine } from "./SetupEngine.js";
-import { TurnEngine } from "./TurnEngine.js";
-import { InterruptEngine } from "./InterruptEngine.js";
-import { SearchEngine } from "./SearchEngine.js";
-import { IllegalMoveError } from "../state/interrupts/InterruptResolver.js";
+import { SerializationHydrate } from "../state/serializer.js";
+import { Database, SavedGame } from "../../database/Database.js";
+import { MainEngine } from "./MainEngine.js";
+import { Interrupt, InterruptAsync, InterruptSync } from "../state/interrupts/Interrupt.js";
 import { Card } from "../state/Card.js";
+import { IllegalMoveError } from "../state/interrupts/InterruptResolver.js";
 
-export class GameEngine {
+export class GameEngine extends MainEngine {
+    private readonly database: Database;
     public readonly clients: Client[] = [];
-    private _game?: Game;
     private options: { prizes?: number };
-    private _simulation: boolean = false;
+    public override simulation: boolean = false;
 
-    public readonly setup: SetupEngine;
-    public readonly turns: TurnEngine;
+    public constructor(database: Database, game: SavedGame, client1?: Client, client2?: Client, options: { prizes: number } = { prizes: 6 }) {
+        super();
 
-    public readonly interrupts: InterruptEngine;
-    public readonly search: SearchEngine;
-
-    public constructor(client1?: Client | null, client2?: Client | null, options: { prizes?: number } = {}) {
+        this.database = database;
         this.options = options;
-        this.setup = new SetupEngine(this);
-        this.turns = new TurnEngine(this);
-
-        if (client1) {
-            client1.engine = this;
-        } else if (client1 === undefined) {
-            client1 = new Client_AI("COM");
+        
+        if (client1 === undefined) {
+            client1 = new Client_AI(null, "COM");
             client1.engine = this;
         }
         if (client1) {
+            client1.engine = this;
             client1.player_id = client1.player_id ?? 1;
             this.clients.push(client1);
         }
-        if (client2) {
-            client2.engine = this;
-        } else if (client2 === undefined) {
-            client2 = new Client_AI("COM");
+
+        if (client2 === undefined) {
+            client2 = new Client_AI(null, "COM");
             client2.engine = this;
         }
         if (client2) {
+            client2.engine = this;
             client2.player_id = client2.player_id ?? 2;
             this.clients.push(client2);
         }
 
-        this.interrupts = new InterruptEngine(this);
-        this.search = new SearchEngine(this);
+        if (game && this.clients.length === 2) {
+            if (game?.state) {
+                this._game = SerializationHydrate(game.state, this);
+            } else {
+                this._game = new Game(game.id, this, { prizes: this.options.prizes ?? 6 });
+                this.game.players.push(new Player(1, this, this.clients[0].name));
+                this.game.players.push(new Player(2, this, this.clients[1].name));
+            }
 
-        if (this.clients.length === 2) {
-            this._game = new Game(this, { prizes: this.options.prizes ?? 6 });
-            this.game.players.push(new Player(1, this, this.clients[0].name));
             this.clients[0].player = this.game.players[0];
-            this.game.players.push(new Player(2, this, this.clients[1].name));
             this.clients[1].player = this.game.players[1];
         }
     }
@@ -64,25 +59,8 @@ export class GameEngine {
         this.game.update();
     }
 
-    public startSimulation(state: Game) {
-        this._game = state;
-        this._simulation = true;
-    }
-
-    public get simulation(): boolean {
-        return this._simulation;
-    }
-
-    public get game(): Game {
-        return this._game!;
-    }
-
-    public getClient(player_id: number): Client | null {
-        return this.clients.find(c => c.player_id === player_id) ?? null;
-    }
-
-    public end(winner_id: number, ...message: any[]) {
-        this.game.interrupt = null;
+    public override end(winner_id: number, ...message: any[]) {
+        super.end(winner_id, ...message);
         const winner = this.game.getPlayer(winner_id);
         this.send(...message, winner, "wins!");
         this.sendEventTo(winner, {
@@ -93,15 +71,16 @@ export class GameEngine {
             type: ClientEventType.Banner,
             args: { message: "You lose.", permanent: true }
         });
-        this.game.winner_id = winner_id;
         for (const client of this.clients) {
             client.notify_gameOver(winner);
         }
     }
 
-    public sendInterrupt(interrupt: Interrupt) {
-        if (this.simulation) return;
+    private getClient(player_id: number): Client | null {
+        return this.clients.find(c => c.player_id === player_id) ?? null;
+    }
 
+    public override sendInterrupt(interrupt: Interrupt) {
         if (interrupt instanceof InterruptAsync) {
             for (const sub of interrupt.interrupts) {
                 this.sendInterrupt(sub);
@@ -112,27 +91,24 @@ export class GameEngine {
         }
     }
 
-    public send(...parts: any[]) {
-        if (this.simulation) return;
+    public override send(...parts: any[]) {
         const id = this.game.recordMessage(parts);
         for (const player of this.game.players) {
             this.sendToWithId(player, id, ...parts);
         }
     }
 
-    public sendTo(player: Player, ...parts: any[]) {
+    public override sendTo(player: Player, ...parts: any[]) {
         this.sendToWithId(player, -1, ...parts);
     }
 
-    public sendToWithId(player: Player, id: number, ...parts: any[]) {
-        if (this.simulation) return;
+    public override sendToWithId(player: Player, id: number, ...parts: any[]) {
         if (this.game.winner_id) return;
         const client = this.clients.find(c => c.player_id === player.id);
         client?.send(id, ...parts);
     }
 
-    public sendEvent(event: ClientEvent, ...message: any[]) {
-        if (this.simulation) return;
+    public override sendEvent(event: ClientEvent, ...message: any[]) {
         if (this.game.winner_id) return;
         if (message.length) {
             this.send(...message);
@@ -142,8 +118,7 @@ export class GameEngine {
         }
     };
 
-    public sendEventTo(player: Player, event: ClientEvent, ...message: any[]) {
-        if (this.simulation) return;
+    public override sendEventTo(player: Player, event: ClientEvent, ...message: any[]) {
         if (this.game.winner_id) return;
         if (message.length) {
             this.sendTo(player, ...message);
@@ -152,26 +127,31 @@ export class GameEngine {
         client?.sendEvent(event);
     }
 
-    public sendSync() {
+    public override sendSync() {
         for (const client of this.clients) {
             client.sync();
         }
     }
 
-    public showcase(card: Card) {
+    public override showcase(card: Card) {
         for (const client of this.clients) {
             client.showcase(card.def);
         }
     }
 
-    public sendError(player: Player, message: string) {
-        if (!this.game.winner_id) {
-            const client = this.clients.find(c => c.player_id === player.id);
-            if (client) {
-                client.error(message);
-            } else {
-                throw new IllegalMoveError(message);
-            }
+    public override sendError(player: Player, message: string) {
+        if (this.game.winner_id) return;
+        const client = this.clients.find(c => c.player_id === player.id);
+        client?.error(message);
+    }
+
+    public override sendWait(player: Player) {
+        this.getClient(player.id)?.wait();
+    }
+
+    public override sendEndOfTurn() {
+        for (const client of this.clients) {
+            client.notify_endOfTurn();
         }
     }
 };

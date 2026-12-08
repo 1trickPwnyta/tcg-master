@@ -1,4 +1,5 @@
 import { GameEngine } from "../../engine/GameEngine.js";
+import { MainEngine } from "../../engine/MainEngine.js";
 import { Player } from "../Player.js";
 import { Serializable, Serialize } from "../serializer.js";
 import { State } from "../State.js";
@@ -13,7 +14,7 @@ export abstract class Interrupt extends State {
     @Serialize()
     public readonly id: number;
 
-    public constructor(engine: GameEngine) {
+    public constructor(engine: MainEngine) {
         const id = engine.game.nextInterrupt_id++;
         super(id, engine);
         this.id = id;
@@ -118,7 +119,7 @@ export class InterruptAsync extends Interrupt {
     @Serialize()
     public readonly interrupts: Interrupt[];
 
-    public constructor(engine: GameEngine, ...interrupts: Interrupt[]) {
+    public constructor(engine: MainEngine, ...interrupts: Interrupt[]) {
         super(engine);
         this.interrupts = interrupts;
     }

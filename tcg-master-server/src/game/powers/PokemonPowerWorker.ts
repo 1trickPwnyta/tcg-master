@@ -1,13 +1,12 @@
 import { StatusDefOf } from "../../defs/defof/StatusDefOf.js";
-import { GameEngine } from "../engine/GameEngine.js";
-import { Choice } from "../state/interrupts/Choice.js";
+import { MainEngine } from "../engine/MainEngine.js";
 import { Interrupt, InterruptSync } from "../state/interrupts/Interrupt.js";
 import { InterruptResolution } from "../state/interrupts/InterruptResolution.js";
 import { Player } from "../state/Player.js";
 import { PokemonCard } from "../state/PokemonCard.js";
 
 export type PokemonPowerContext = {
-    engine: GameEngine;
+    engine: MainEngine;
     owner: Player;
     card: PokemonCard;
     args?: any;

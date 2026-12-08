@@ -4,7 +4,6 @@ import { StatusDefOf } from "../../defs/defof/StatusDefOf.js";
 import { EnergyTypeDef } from "../../defs/EnergyTypeDef.js";
 import { PokemonCardDef } from "../../defs/PokemonCardDef.js";
 import { StatusDef } from "../../defs/StatusDef.js";
-import { GameEngine } from "../engine/GameEngine.js";
 import { Modifier } from "../modifiers/Modifier.js";
 import { Attachments } from "./Attachments.js";
 import { Card } from "./Card.js";
@@ -16,6 +15,7 @@ import { ClientSerialize, ClientSerializeProxy, Serializable, Serialize } from "
 import { IToken } from "../../IToken.js";
 import { InterruptSync } from "./interrupts/Interrupt.js";
 import { ClientEventType } from "../../Client.js";
+import { MainEngine } from "../engine/MainEngine.js";
 
 export type DamageContext = {
     amount: number;
@@ -122,7 +122,7 @@ export class PokemonCard extends Card {
         ];
     }
 
-    public constructor(id: number, engine: GameEngine, def: PokemonCardDef, owner: Player) {
+    public constructor(id: number, engine: MainEngine, def: PokemonCardDef, owner: Player) {
         super(id, engine, def, owner);
         this.attachments = new Attachments(this.id * 100000, this.engine, owner, this);
         this.attacks = def.attacks.map(a => ({

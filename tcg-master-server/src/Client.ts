@@ -23,12 +23,14 @@ export type ClientEvent = {
 };
 
 export abstract class Client {
+    public readonly user_id: number | null;
     public readonly name: string;
     public engine: GameEngine | undefined;
     public player_id: number | undefined;
     public player?: Player;
 
-    public constructor(name: string) {
+    public constructor(user_id: number | null, name: string) {
+        this.user_id = user_id;
         this.name = name;
     }
 

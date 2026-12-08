@@ -1,7 +1,7 @@
-import { GameEngine } from "../../engine/GameEngine.js";
 import { InterruptResolution } from "./InterruptResolution.js";
 import { InterruptSync } from "./Interrupt.js";
 import { InterruptWorker } from "./workers/InterruptWorker.js";
+import { MainEngine } from "../../engine/MainEngine.js";
 
 export class IllegalMoveError extends Error {
     public constructor(message?: string) {
@@ -17,7 +17,7 @@ export function ResolvesInterrupt(resolution: InterruptResolution) {
 };
 
 export class InterruptResolver {
-    public static resolve(engine: GameEngine, interrupt: InterruptSync, choice: number): boolean {
+    public static resolve(engine: MainEngine, interrupt: InterruptSync, choice: number): boolean {
         const key = interrupt.choices[choice].resolution ?? interrupt.resolution!;
         const worker = workers.get(key);
         if (worker) {
@@ -31,7 +31,7 @@ export class InterruptResolver {
         }
     }
 
-    public static cancel(engine: GameEngine, interrupt: InterruptSync, player_id: number) {
+    public static cancel(engine: MainEngine, interrupt: InterruptSync, player_id: number) {
         const key = interrupt.cancelResolution!;
         const worker = workers.get(key);
         if (worker) {

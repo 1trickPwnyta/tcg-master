@@ -75,9 +75,7 @@ export class TurnEngine extends SubEngine {
                 pokemon.evolutionEligible = true;
             }
         }
-        for (const client of this.engine.clients) {
-            client.notify_endOfTurn();
-        }
+        this.engine.sendEndOfTurn();
 
         // Reset any energy conversions for the turn
         for (const player of this.state.players) {

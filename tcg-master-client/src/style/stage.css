@@ -118,8 +118,8 @@
 }
 
 #stage .coin {
-    width: 40px;
-    height: 40px;
+    width: 6%;
+    aspect-ratio: 1;
     background-position: center;
     background-size: contain;
 }
@@ -130,8 +130,8 @@
 }
 
 #stage .coin-shadow {
-    width: 40px;
-    height: 40px;
+    width: 6%;
+    aspect-ratio: 1;
     border-radius: 50%;
     animation: coin-shadow 0.7s;
     background-color: black;

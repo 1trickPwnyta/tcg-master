@@ -6,7 +6,6 @@
 */
 
 import { parentPort } from "worker_threads";
-import { GameEngine } from "../game/engine/GameEngine.js";
 import "../extensions.js";
 import { AIContext } from "./Client_AI.js";
 import { SerializationHydrate } from "../game/state/serializer.js";
@@ -15,6 +14,7 @@ import { AIEvaluator } from "./AIEvaluator.js";
 import { Choice } from "../game/state/interrupts/Choice.js";
 import { AIPruner } from "./AIPruner.js";
 import { IllegalMoveError } from "../game/state/interrupts/InterruptResolver.js";
+import { SimulationEngine } from "../game/engine/SimulationEngine.js";
 
 const { DefDatabase } = await import("../defs/DefDatabase.js");
 await DefDatabase.init();
@@ -27,7 +27,7 @@ const enum TTFlag { Exact, LowerBound, UpperBound }
 interface TTEntry { remainingDepth: number, score: number, flag: TTFlag }
 
 parentPort?.on("message", async (context: AIContext) => {
-    const engine = new GameEngine(null, null);
+    const engine = new SimulationEngine();
     const game = SerializationHydrate(JSON.parse(context.game), engine) as Game;
     engine.startSimulation(game);
 
@@ -77,7 +77,7 @@ function expectiminimax(game: Game, for_player: number, depth: number, alpha: nu
     let lowestActionsOnTie = Infinity;
     
     for (const choice of choices) {
-        const engine = new GameEngine(null, null);
+        const engine = new SimulationEngine();
         const clone = game.clone(engine);
         engine.startSimulation(clone);
 

@@ -11,7 +11,7 @@ export class PvP {
             reconnectionDelay: 1000
         });
         socket.emit("START", {
-            name: Storage.User!.name,
+            auth: Storage.User!.token,
             opponent: "human"
         });
         socket.on("MATCH", () => callback(socket));

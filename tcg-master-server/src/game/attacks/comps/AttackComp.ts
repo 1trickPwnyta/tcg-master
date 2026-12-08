@@ -1,5 +1,5 @@
 import { AcceptanceReport } from "../../../AcceptanceReport.js";
-import { GameEngine } from "../../engine/GameEngine.js";
+import { MainEngine } from "../../engine/MainEngine.js";
 import { Choice } from "../../state/interrupts/Choice.js";
 import { Interrupt, InterruptSync } from "../../state/interrupts/Interrupt.js";
 import { InterruptResolution } from "../../state/interrupts/InterruptResolution.js";
@@ -12,7 +12,7 @@ export abstract class AttackComp {
         this.args = args;
     }
 
-    public canUse(engine: GameEngine): AcceptanceReport {
+    public canUse(engine: MainEngine): AcceptanceReport {
         return AcceptanceReport.Accepted;
     }
 

@@ -1,5 +1,5 @@
 import { ClientEventType } from "../../Client.js";
-import { GameEngine } from "../engine/GameEngine.js";
+import { MainEngine } from "../engine/MainEngine.js";
 import { Card } from "./Card.js";
 import { Player } from "./Player.js";
 import { ClientSerialize, Serializable, Serialize } from "./serializer.js";
@@ -16,7 +16,7 @@ export class Location extends State {
     public readonly inPlay: boolean = false;
     private _owner?: Player;
 
-    public constructor(id: number, engine: GameEngine, owner: Player) {
+    public constructor(id: number, engine: MainEngine, owner: Player) {
         super(id, engine);
         this.owner_id = owner.id;
     }

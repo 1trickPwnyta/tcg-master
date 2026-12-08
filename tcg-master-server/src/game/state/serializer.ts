@@ -1,4 +1,5 @@
 import { GameEngine } from "../engine/GameEngine.js";
+import { MainEngine } from "../engine/MainEngine.js";
 
 const SERIALIZER_KEY = Symbol("state_serialization");
 const CLIENT_SERIALIZER_KEY = Symbol("client_state_serialization");
@@ -59,7 +60,7 @@ export function SerializationReplace(_key: string, value: any) {
     }
 };
 
-export function SerializationHydrate(state: any, engine?: GameEngine): any {
+export function SerializationHydrate(state: any, engine?: MainEngine): any {
     if (state === null || typeof state !== "object") {
         return state;
     }
