@@ -6,16 +6,17 @@ import { FloatMenu, FloatMenuOption } from "../stage/menus/FloatMenu";
 import { STAGE_SIZE } from "../stage/Stage";
 import { MessageProcessor } from "./MessageProcessor";
 import type { GameMessage } from "./MessageQueue";
+import { detokenize } from "../../text";
 
 export class MessageProcessor_Prompt extends MessageProcessor {
     public _processMessage(message: GameMessage, callback: () => void) {
         const prompt = message.payload as { text: any[], choices: any[] };
-        const text = UI.detokenize(prompt.text);
+        const text = detokenize(prompt.text);
         
         this.context.stage.context.state.choices = prompt.choices.map(c => new Choice(this.context.stage.context, c));
         
         $("#prompt").html(text);
-        $("#choices").html(this.context.stage.context.state.choices.map(c => `[${c.option}] ` + UI.detokenize(c.parts)).join("<br />"));
+        $("#choices").html(this.context.stage.context.state.choices.map(c => `[${c.option}] ` + detokenize(c.parts)).join("<br />"));
         const log = $("#console");
         log.scrollTop(log[0].scrollHeight);
 
@@ -29,7 +30,7 @@ export class MessageProcessor_Prompt extends MessageProcessor {
         if (nonTargetChoices.length) {
             const buttonChoices = nonTargetChoices.filter(c => c.mode === "button");
             for (const choice of buttonChoices) {
-                const button = this.makeButton(choice.label ?? UI.detokenize(choice.parts), () => choice.select());
+                const button = this.makeButton(choice.label ?? detokenize(choice.parts), () => choice.select());
                 $("#instruction").append(button);
             }
 
@@ -38,7 +39,7 @@ export class MessageProcessor_Prompt extends MessageProcessor {
                 const choose = $("<button>").text("Choose...");
                 const openMenu = () => {
                     choose.attr("disabled", "true");
-                    const menu = new FloatMenu(this.context.stage.context, nonTargetChoices.map(c => FloatMenuOption.fromHtml(UI.detokenize(c.parts), () => {
+                    const menu = new FloatMenu(this.context.stage.context, nonTargetChoices.map(c => FloatMenuOption.fromHtml(detokenize(c.parts), () => {
                         c.select();
                     })));
                     let x = choose[0].getBoundingClientRect().right;

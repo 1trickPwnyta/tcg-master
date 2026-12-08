@@ -62,6 +62,10 @@ export abstract class Client {
         return parts.filter(p => p !== null && p !== undefined).map(p => p?.token ?? p?.def?.token ?? (p?.name ? p : null) ?? { name: p?.toString() });
     }
 
+    public static flatten(...parts: any[]): string {
+        return this.tokenize(...parts).map(t => t.name).join(" ").replaceAll(/\s([\.!\?,;:'])/g, "$1");
+    }
+
     public static getCardList(cards: Card[]): IToken[] {
         return cards.length ? Client.tokenize(...cards.map(c => ({ name: `[${c.token.name}]`, type: c.token.type }))) : [ { name: "(empty)" } ];
     }

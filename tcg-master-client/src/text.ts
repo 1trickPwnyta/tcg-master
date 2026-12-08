@@ -62,3 +62,13 @@ function observe() {
 }
 
 observe();
+
+export function detokenize(tokens: { name: string, type?: string }[]): string {
+    return tokens.map(t => {
+        if (t.type) {
+            return `<span class="token_${t.type}">${t.name}</span>`;
+        } else {
+            return t.name;
+        }
+    }).join(" ").replaceAll(/\s([\.!\?,;:'])/g, "$1");
+};

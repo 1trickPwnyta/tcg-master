@@ -5,12 +5,21 @@ import type { User } from "./auth";
 export type Game = {
     id: number;
     players: User[];
+    winner: number;
+    result: string;
 };
 
 export async function getCurrentGames(): Promise<Game[]> {
     const response = await fetch(`${config.server}/games`, {
         method: "GET",
-        headers: { "Authentication": Storage.User!.token! }
+        headers: { "Authorization": Storage.User!.token! }
     });
     return await response.json();
+};
+
+export async function forfeitGame(game: Game) {
+    await fetch(`${config.server}/games/${game.id}/forfeit`, {
+        method: "POST",
+        headers: { "Authorization": Storage.User!.token!, "Content-Type": "application/json" }
+    });
 };

@@ -34,9 +34,13 @@ body {
 .flex-row {
     display: flex;
     flex-direction: row;
-    gap: 10px;
+    gap: 1cqh;
     width: 100%;
     flex: 1;
+}
+
+.flex-row .image-button {
+    height: calc(100% - 10px);
 }
 
 .flex-col {
@@ -45,6 +49,20 @@ body {
     gap: 10px;
     height: 100%;
     flex: 1;
+}
+
+.image-button {
+    aspect-ratio: 1;
+    padding: 5px;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-origin: content-box;
+    cursor: pointer;
+}
+
+.image-button:hover {
+    filter: invert();
 }
 
 button, input[type="submit"] {

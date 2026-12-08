@@ -1,6 +1,6 @@
 #main-menu {
-    width: 50%;
-    height: 90%;
+    width: 100%;
+    height: 60%;
     background-color: #444444;
     flex-direction: column;
     color: #dedede;
@@ -33,7 +33,7 @@
 }
 
 #main-menu #resume-game {
-    visibility: hidden;
+    display: none;
 }
 
 #main-menu #resume-game #current-games {
@@ -41,18 +41,35 @@
     overflow: scroll;
 }
 
-#main-menu #resume-game #current-games div {
+#main-menu #resume-game #current-games .row {
     color: black;
     background-color: #dedede;
-    cursor: pointer;
     font-size: 1.5em;
     padding: 5px;
+    position: relative;
 }
 
-#main-menu #resume-game #current-games div.alt {
+#main-menu #resume-game #current-games .row.alt {
     background-color: #cdcdcd;
 }
 
-#main-menu #resume-game #current-games div:hover {
+#main-menu #resume-game #current-games .row:hover {
     background-color: #97badb;
+}
+
+#main-menu #resume-game #current-games .row .flex-row {
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    width: inherit;
+    height: 100%;
+    gap: 0;
+}
+
+#main-menu .play {
+    background-image: url("/icons/play.png");
+}
+
+#main-menu .surrender {
+    background-image: url("/icons/flag-variant-remove-outline.png");
 }

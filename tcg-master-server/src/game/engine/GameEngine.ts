@@ -48,8 +48,8 @@ export class GameEngine extends MainEngine {
                 this._game = SerializationHydrate(JSON.parse(game.state), this);
             } else {
                 this._game = new Game(game.id, this, { prizes: this.options.prizes ?? 6 });
-                this.game.players.push(new Player(1, this, this.clients[0].name));
-                this.game.players.push(new Player(2, this, this.clients[1].name));
+                this.game.players.push(new Player(1, this, this.clients[0].user_id, this.clients[0].name));
+                this.game.players.push(new Player(2, this, this.clients[1].user_id, this.clients[1].name));
             }
 
             if (this.clients[0]) {
@@ -84,6 +84,7 @@ export class GameEngine extends MainEngine {
         for (const client of this.clients) {
             client.notify_gameOver(winner);
         }
+        this.database.endGame(this.game.id, Client.flatten(...message), winner.user_id ?? undefined);
     }
 
     private getClient(player_id: number): Client | null {

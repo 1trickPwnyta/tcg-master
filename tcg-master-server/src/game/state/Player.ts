@@ -38,6 +38,9 @@ export type PlayerView = {
 @Serializable()
 export class Player extends State {
     @Serialize()
+    public readonly user_id: number | null;
+
+    @Serialize()
     public readonly name: string;
 
     @Serialize()
@@ -124,8 +127,9 @@ export class Player extends State {
         };
     }
 
-    public constructor(id: number, engine: GameEngine, name: string) {
+    public constructor(id: number, engine: GameEngine, user_id: number | null, name: string) {
         super(id, engine);
+        this.user_id = user_id;
         this.name = name;
         this.pronouns = {
             subjective: "they",

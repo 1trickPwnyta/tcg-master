@@ -25,9 +25,12 @@ export class Database_Sqlite extends Database {
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 player_1 INTEGER,
                 player_2 INTEGER,
+                winner INTEGER,
+                result TEXT,
                 state TEXT,
-                FOREIGN KEY (player_1) REFERENCES user (id) ON DELETE CASCADE,
-                FOREIGN KEY (player_2) REFERENCES user (id) ON DELETE CASCADE
+                FOREIGN KEY (player_1) REFERENCES user (id),
+                FOREIGN KEY (player_2) REFERENCES user (id),
+                FOREIGN KEY (winner) REFERENCES user (id)
             )
         `);
     }
@@ -95,5 +98,11 @@ export class Database_Sqlite extends Database {
     public override saveGame(game: Game) {
         const json = JSON.stringify(game, SerializationReplace);
         this.db.prepare(`UPDATE game SET state = ? WHERE id = ?`).run(json, game.id);
+    }
+
+    public override endGame(game_id: number, result: string, winning_user_id?: number) {
+        const game = this.getGame(game_id)!;
+        const winner = winning_user_id ? this.getUser(winning_user_id)! : null;
+        this.db.prepare(`UPDATE game SET winner = ?, result = ?, state = NULL WHERE id = ?`).run(winner?.id ?? null, result, game.id);
     }
 };

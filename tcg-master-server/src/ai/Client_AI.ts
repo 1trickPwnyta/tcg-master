@@ -56,8 +56,6 @@ export class Client_AI extends Client {
                 console.log(`> ${choice ? interrupt.choices.findIndex(c => c.id === choice.id) : "(cancel)"}`);
                 this.interrupt_id = null;
                 this.engine!.interrupts.resolve(this.player_id!, choice ? interrupt.choices.findIndex(c => c.id === choice.id) : null);
-            } else {
-                throw new Error(`Attempted to respond to interrupt ${this.interrupt_id} but it wasn't available.`);
             }
         });
         worker.postMessage({
