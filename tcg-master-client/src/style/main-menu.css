@@ -49,6 +49,10 @@
     padding: 5px;
 }
 
+#main-menu #resume-game #current-games div.alt {
+    background-color: #cdcdcd;
+}
+
 #main-menu #resume-game #current-games div:hover {
-    background-color: white;
+    background-color: #97badb;
 }

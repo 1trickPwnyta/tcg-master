@@ -19,9 +19,11 @@ export class UI {
         const user = Storage.User!;
         const element = $("#current-games");
         const currentGames = await getCurrentGames();
+        let alt = false;
         for (const game of currentGames) {
             const opponent = game.players.find(p => p.id !== user.id);
             const row = $("<div>").text(`vs ${opponent?.display_name ?? "COM"}`);
+            if (alt = !alt) row.addClass("alt");
             row.on("click", function() {
                 resumeGame(game.id);
             });
