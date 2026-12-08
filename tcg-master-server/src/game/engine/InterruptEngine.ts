@@ -42,6 +42,7 @@ export class InterruptEngine extends SubEngine {
             }
             const player = this.engine.game.getPlayer(player_id);
             player.menus++;
+            this.engine.saveGame();
             this.engine.sendWait(player);
             this.engine.game.update();
         } else {

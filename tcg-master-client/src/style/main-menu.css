@@ -1,9 +1,10 @@
 #main-menu {
-    width: 100%;
-    height: 50%;
+    width: 50%;
+    height: 90%;
     background-color: #444444;
-    flex-direction: row;
+    flex-direction: column;
     color: #dedede;
+    gap: 50px;
 }
 
 #main-menu .subsection {
@@ -13,6 +14,7 @@
     position: relative;
     border: 1px dotted #dedede;
     padding: 20px 10px 10px 10px;
+    min-width: 300px;
 }
 
 #main-menu .subsection h1 {
@@ -28,4 +30,25 @@
     font-family: inherit;
     font-size: 2em;
     padding: 20px;
+}
+
+#main-menu #resume-game {
+    visibility: hidden;
+}
+
+#main-menu #resume-game #current-games {
+    max-height: 200px;
+    overflow: scroll;
+}
+
+#main-menu #resume-game #current-games div {
+    color: black;
+    background-color: #dedede;
+    cursor: pointer;
+    font-size: 1.5em;
+    padding: 5px;
+}
+
+#main-menu #resume-game #current-games div:hover {
+    background-color: white;
 }

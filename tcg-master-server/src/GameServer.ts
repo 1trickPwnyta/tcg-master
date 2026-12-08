@@ -7,11 +7,9 @@ import { Command_select } from "./commands/Command_select.js";
 import { Client_Human } from "./Client_Human.js";
 import { Command_debug } from "./commands/Command_debug.js";
 import { Client } from "./Client.js";
-import { Database } from "./database/Database.js";
+import { Database, SavedGame } from "./database/Database.js";
 
 export class GameServer {
-    private static database: Database;
-
     static {
         Command.default = new Command_select();
         Command.register(Command.default);
@@ -53,6 +51,17 @@ export class GameServer {
                     }
                 }
             });
+
+            socket.on("RESUME", (args: { auth: string, game: number }) => {
+                const user = database.authenticateToken(args.auth);
+                if (!user) return;
+
+                const game = database.getGame(args.game);
+                if (!game || !game.players.some(p => p.id === user.id)) return;
+
+                const client = new Client_Human(user.id, user.display_name, socket);
+                GameServer.resumeGame(database, game, client);
+            });
         });
     }
 
@@ -72,5 +81,20 @@ export class GameServer {
         setTimeout(() => {
             engine.start();
         }, 1000); // Wait a second to allow clients to join before the game begins, if they don't nbd
+    }
+
+    private static resumeGame(database: Database, game: SavedGame, client: Client_Human) {
+        const player_id = game.players.findIndex(p => p.id === client.user_id) + 1;
+        let engine = GameEngine.activeGames.find(g => g.game.id === game.id);
+        if (engine) {
+            engine.setClient(player_id, client);
+            client.resume();
+        } else {
+            engine = new GameEngine(database, game, player_id === 1 ? client : game.players.length === 1 ? undefined : null, player_id === 2 ? client : game.players.length === 1 ? undefined : null);
+            client.resume();
+            setTimeout(() => {
+                engine?.start();
+            }, 1000); // Wait a second to allow clients to join before the game begins, if they don't nbd
+        }
     }
 };

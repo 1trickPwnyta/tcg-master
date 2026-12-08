@@ -9,7 +9,7 @@ import { ClientSerializationReplacer } from "./game/state/serializer.js";
 import { ChoiceMode } from "./game/state/interrupts/Choice.js";
 
 export class Client_Human extends Client {
-    public readonly socket: Socket;
+    public socket: Socket;
 
     public constructor(user_id: number, name: string, socket: Socket) {
         super(user_id, name);
@@ -59,6 +59,14 @@ export class Client_Human extends Client {
 
     public override start() {
         this.socket.emit("START");
+        this.sendEvent({
+            type: ClientEventType.Banner,
+            args: { message: `vs. ${this.player!.opponent.name}` }
+        });
+    }
+
+    public resume() {
+        this.socket.emit("RESUME");
         this.sendEvent({
             type: ClientEventType.Banner,
             args: { message: `vs. ${this.player!.opponent.name}` }

@@ -3,8 +3,11 @@ import { Game } from "../game/state/Game.js";
 export type User = {
     id: number,
     display_name: string,
-    token: string,
     games: number[]
+};
+
+export type SecretUser = User & {
+    token: string;
 };
 
 export type SavedGame = {
@@ -14,7 +17,7 @@ export type SavedGame = {
 };
 
 export abstract class Database {
-    public abstract authenticate(username: string): User | null;
+    public abstract authenticate(username: string): SecretUser | null;
 
     public abstract authenticateToken(token: string): User | null;
 

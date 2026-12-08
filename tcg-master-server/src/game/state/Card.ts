@@ -22,7 +22,7 @@ export abstract class Card extends State implements ITargetable {
     @ClientSerialize()
     public name: string;
 
-    @ClientSerialize()
+    @Serialize() @ClientSerialize()
     private graphicPath: string;
 
     private _def?: CardDef;

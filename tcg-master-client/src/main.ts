@@ -4,14 +4,14 @@ import "./text";
 import "./commands";
 import { UI } from "./ui";
 import { Gameplay } from "./gameplay/Gameplay";
-import { authenticate } from "./auth";
+import { authenticate } from "./api/auth";
 
 $(document).on("click", function(event) {
     Gameplay.instance?.onAnywhereClick(event);
 });
 
 if (await authenticate()) {
-    UI.switchToApp($("#main-menu"));
+    UI.switchToMainMenu();
 } else {
     $("#hi").fadeTo(500, 1);
     UI.switchToApp($("#intro"), () => {

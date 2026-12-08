@@ -1,4 +1,6 @@
 import $ from "jquery";
+import { getCurrentGames } from "./api/games";
+import { Storage } from "./storage";
 
 export class UI {
     private static currentApp: JQuery<HTMLElement>;
@@ -10,6 +12,24 @@ export class UI {
         UI.currentApp = app;
         app.css({ display: "inherit", opacity: 0 });
         app.fadeTo(500, 1, callback);
+    }
+
+    public static async switchToMainMenu() {
+        UI.switchToApp($("#main-menu"));
+        const user = Storage.User!;
+        const element = $("#current-games");
+        const currentGames = await getCurrentGames();
+        for (const game of currentGames) {
+            const opponent = game.players.find(p => p.id !== user.id);
+            const row = $("<div>").text(`vs ${opponent?.display_name ?? "COM"}`);
+            row.on("click", function() {
+                resumeGame(game.id);
+            });
+            element.append(row);
+        }
+        if (currentGames.length) {
+            $("#resume-game").css("visibility", "visible");
+        }
     }
 
     public static setWaitMessage(message: string) {

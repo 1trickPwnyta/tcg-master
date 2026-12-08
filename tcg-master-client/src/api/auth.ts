@@ -1,10 +1,10 @@
-import config from "../config.json" with { type: "json" };
-import { Storage } from "./storage";
+import config from "../../config.json" with { type: "json" };
+import { Storage } from "../storage";
 
 export type User = {
     id: number;
     display_name: string;
-    token: string;
+    token?: string;
 };
 
 export async function authenticate(username?: string): Promise<boolean> {
@@ -25,7 +25,12 @@ export async function authenticate(username?: string): Promise<boolean> {
     });
 
     if (response.status === 200) {
-        Storage.User = await response.json();
+        const token = Storage.User?.token;
+        const user = await response.json();
+        if (!user.token) {
+            user.token = token;
+        }
+        Storage.User = user;
         return true;
     } else {
         return false;

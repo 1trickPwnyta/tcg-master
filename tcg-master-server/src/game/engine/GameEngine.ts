@@ -7,20 +7,22 @@ import { Database, SavedGame } from "../../database/Database.js";
 import { MainEngine } from "./MainEngine.js";
 import { Interrupt, InterruptAsync, InterruptSync } from "../state/interrupts/Interrupt.js";
 import { Card } from "../state/Card.js";
-import { IllegalMoveError } from "../state/interrupts/InterruptResolver.js";
 
 export class GameEngine extends MainEngine {
+    public static activeGames: GameEngine[] = [];
+
     private readonly database: Database;
     public readonly clients: Client[] = [];
     private options: { prizes?: number };
     public override simulation: boolean = false;
 
-    public constructor(database: Database, game: SavedGame, client1?: Client, client2?: Client, options: { prizes: number } = { prizes: 6 }) {
+    public constructor(database: Database, game: SavedGame, client1?: Client | null, client2?: Client | null, options: { prizes: number } = { prizes: 6 }) {
         super();
+        GameEngine.activeGames.push(this);
 
         this.database = database;
         this.options = options;
-        
+
         if (client1 === undefined) {
             client1 = new Client_AI(null, "COM");
             client1.engine = this;
@@ -41,18 +43,26 @@ export class GameEngine extends MainEngine {
             this.clients.push(client2);
         }
 
-        if (game && this.clients.length === 2) {
+        if (game) {
             if (game?.state) {
-                this._game = SerializationHydrate(game.state, this);
+                this._game = SerializationHydrate(JSON.parse(game.state), this);
             } else {
                 this._game = new Game(game.id, this, { prizes: this.options.prizes ?? 6 });
                 this.game.players.push(new Player(1, this, this.clients[0].name));
                 this.game.players.push(new Player(2, this, this.clients[1].name));
             }
 
-            this.clients[0].player = this.game.players[0];
-            this.clients[1].player = this.game.players[1];
+            if (this.clients[0]) {
+                this.clients[0].player = this.game.players[0];
+            }
+            if (this.clients[1]) {
+                this.clients[1].player = this.game.players[1];
+            }
         }
+    }
+
+    public override saveGame() {
+        this.database.saveGame(this.game);
     }
 
     public start() {
@@ -78,6 +88,17 @@ export class GameEngine extends MainEngine {
 
     private getClient(player_id: number): Client | null {
         return this.clients.find(c => c.player_id === player_id) ?? null;
+    }
+
+    public setClient(player_id: number, client: Client) {
+        const current = this.getClient(player_id);
+        if (current) {
+            this.clients.splice(this.clients.indexOf(current), 1);
+        }
+        client.engine = this;
+        client.player_id = player_id;
+        client.player = this.game.getPlayer(player_id);
+        this.clients.push(client);
     }
 
     public override sendInterrupt(interrupt: Interrupt) {

@@ -29,6 +29,8 @@ export abstract class MainEngine {
         return this._game!;
     }
 
+    public saveGame() { }
+
     public end(winner_id: number, ...message: any[]) {
         this.game.interrupt = null;
         this.game.winner_id = winner_id;
