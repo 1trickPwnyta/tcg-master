@@ -22,7 +22,7 @@
                     <h1><span id="hi">Hi.</span> <span id="thanks">Thanks.</span></h1>
                     <div id="name-dialog">
                         What's your name?<br />
-                        <form onsubmit="submitName(event)">
+                        <form>
                             <input id="name-input" type="text" />
                             <input type="submit" value="Submit" />
                         </form>
@@ -37,8 +37,8 @@
                 <div class="subsection">
                     <h1>New game</h1>
                     <div class="flex-row">
-                        <button onclick="newGameCom()">vs COM</button>
-                        <button onclick="newGameHuman()">vs Human</button>
+                        <button id="newGameCom">vs COM</button>
+                        <button id="newGameHuman">vs Human</button>
                     </div>
                 </div>
             </div>

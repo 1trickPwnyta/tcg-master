@@ -30,6 +30,11 @@ export class GameServer {
                 if (args.opponent === "com") {
                     GameServer.startGame(database, new Client_Human(user.id, user.display_name, socket));
                 } else if (args.opponent === "human") {
+                    const index = matchQueue.findIndex(m => m.id === user.id);
+                    if (index >= 0) {
+                        matchQueue.splice(index, 1);
+                    }
+
                     let match, matchedUser;
                     if (matchQueue.length) {
                         match = matchQueue.splice(0, 1)[0];
