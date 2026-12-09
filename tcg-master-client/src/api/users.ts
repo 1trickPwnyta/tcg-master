@@ -36,3 +36,13 @@ export async function authenticate(username?: string): Promise<boolean> {
         return false;
     }
 };
+
+export async function getProfile(user_id: number): Promise<User | null> {
+    const response = await fetch(`${config.server}/users/${user_id}`);
+    if (response.status === 200) {
+        const user = await response.json();
+        return user;
+    } else {
+        return null;
+    }
+};

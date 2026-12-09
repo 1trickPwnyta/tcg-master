@@ -9,6 +9,7 @@
         <link rel="stylesheet" href="/src/style/waiting.css" />
         <link rel="stylesheet" href="/src/style/gameplay.css" />
         <link rel="stylesheet" href="/src/style/stage.css" />
+        <link rel="stylesheet" href="/src/style/profile.css" />
         <link rel="stylesheet" href="/src/style/text.css" />
         <link rel="stylesheet" href="/src/style/tokens.css" />
         <link rel="stylesheet" href="/src/style/float-menu.css" />
@@ -16,58 +17,66 @@
         <title>TCG Master</title>
     </head>
     <body>
-        <div id="app">
-            <div id="intro" class="app">
-                <div>
-                    <h1><span id="hi">Hi.</span> <span id="thanks">Thanks.</span></h1>
-                    <div id="name-dialog">
-                        What's your name?<br />
-                        <form>
-                            <input id="name-input" type="text" />
-                            <input type="submit" value="Submit" />
-                        </form>
-                    </div>
-                </div>
+        <div id="main">
+            <div id="menu">
+                <div id="edit-profile" class="row" title="Your profile"></div>
             </div>
-            <div id="main-menu" class="app">
-                <div id="resume-game" class="subsection">
-                    <h1>Resume game</h1>
-                    <div id="current-games"></div>
-                </div>
-                <div class="subsection">
-                    <h1>New game</h1>
-                    <div class="flex-row">
-                        <button id="newGameCom">vs COM</button>
-                        <button id="newGameHuman">vs Human</button>
+            <div id="app">
+                <div id="intro" class="app">
+                    <div>
+                        <h1><span id="hi">Hi.</span> <span id="thanks">Thanks.</span></h1>
+                        <div id="name-dialog">
+                            What's your name?<br />
+                            <form>
+                                <input id="name-input" type="text" />
+                                <input type="submit" value="Submit" />
+                            </form>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div id="waiting" class="app">
-                <h1>Hold your Horseas.</h1>
-                <marquee id="wait-message"></marquee>
-            </div>
-            <div id="gameplay" class="app">
-                <div class="flex-col">
-                    <div id="stage">
-                        <div class="hand"><div></div><span></span></div>
+                <div id="main-menu" class="app">
+                    <div id="resume-game" class="subsection">
+                        <h1>Resume game</h1>
+                        <div id="current-games"></div>
                     </div>
-                    <div id="message">
-                        <div id="instruction"></div>
-                        <div id="error"></div>
+                    <div class="subsection">
+                        <h1>New game</h1>
+                        <div class="flex-row">
+                            <button id="newGameCom">vs COM</button>
+                            <button id="newGameHuman">vs Human</button>
+                        </div>
                     </div>
-                    <div id="hand"></div>
                 </div>
-                <div class="flex-col">
-                    <div id="showcase"></div>
-                    <div id="console"></div>
-                    <div id="controls">
-                        <div id="prompt"></div>
-                        <div id="choices"></div>
-                        <form id="input-form" onsubmit="formSubmit(event)">
-                            <input id="input" type="text" autocomplete="off" />
-                            <input type="submit" value="Submit" />
-                        </form>
+                <div id="waiting" class="app">
+                    <h1>Hold your Horseas.</h1>
+                    <marquee id="wait-message"></marquee>
+                </div>
+                <div id="gameplay" class="app">
+                    <div class="flex-col">
+                        <div id="stage">
+                            <div class="hand"><div></div><span></span></div>
+                        </div>
+                        <div id="message">
+                            <div id="instruction"></div>
+                            <div id="error"></div>
+                        </div>
+                        <div id="hand"></div>
                     </div>
+                    <div class="flex-col">
+                        <div id="showcase"></div>
+                        <div id="console"></div>
+                        <div id="controls">
+                            <div id="prompt"></div>
+                            <div id="choices"></div>
+                            <form id="input-form" onsubmit="formSubmit(event)">
+                                <input id="input" type="text" autocomplete="off" />
+                                <input type="submit" value="Submit" />
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div id="profile" class="app">
+
                 </div>
             </div>
         </div>

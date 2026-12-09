@@ -4,6 +4,7 @@ export abstract class App {
     protected abstract get element(): JQuery<HTMLElement>;
 
     public open(callback?: () => void) {
+        if (App.current == this) return;
         if (App.current) {
             App.current.close();
         }

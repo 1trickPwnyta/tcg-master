@@ -20,6 +20,22 @@ export class ApiServer {
             authenticate(database, req, res, user => res.json(user));
         });
 
+        app.get("/users/:id", (req, res) => {
+            const id = Number(req.params.id);
+            if (!Number.isInteger(id)) {
+                res.status(404).send();
+                return;
+            }
+
+            const user = database.getUser(id);
+            if (!user) {
+                res.status(404).send();
+                return;
+            }
+
+            res.json(user);
+        });
+
         app.get("/games", (req, res) => {
             authenticate(database, req, res, user => {
                 res.json(user.games.map(g => {

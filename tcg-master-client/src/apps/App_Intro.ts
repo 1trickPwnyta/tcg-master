@@ -1,7 +1,8 @@
 import $ from "jquery";
 import { App } from "./App";
-import { authenticate } from "../api/auth";
+import { authenticate } from "../api/users";
 import { MainMenuApp } from "./App_MainMenu";
+import { Menu } from "../Menu";
 
 class App_Intro extends App {
     protected override get element(): JQuery<HTMLElement> {
@@ -9,6 +10,7 @@ class App_Intro extends App {
     }
 
     protected override async init() {
+        Menu.hide();
         this.element.find("form").on("submit", e => {
             e.preventDefault();
             this.submitName();

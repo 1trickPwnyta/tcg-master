@@ -1,6 +1,6 @@
 import config from "../../config.json" with { type: "json" };
 import { Storage } from "../storage";
-import type { User } from "./auth";
+import type { User } from "./users";
 
 export type Game = {
     id: number;

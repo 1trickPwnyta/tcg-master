@@ -1,4 +1,4 @@
-import type { User } from "./api/auth";
+import type { User } from "./api/users";
 
 export class Storage {
     public static get User(): User | undefined {
